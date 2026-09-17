@@ -405,6 +405,18 @@ body { font-family: var(--font-ui); font-size: 16px; line-height: 1.45; }
 .payment-value b { font-size: 18px; }
 .payment-value span { max-width: 170px; color: var(--muted); text-align: right; font-size: 12px; }
 
+/* Feedback copy follows the existing calm palette and scrollable screen layout. */
+.membership-screen > * { flex-shrink: 0; }
+.copy-disclosure { margin: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.55; }
+.copy-disclosure summary { min-height: 44px; padding: 12px 4px; color: var(--mint); font-weight: 600; cursor: pointer; }
+.copy-disclosure summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; border-radius: 4px; }
+.copy-disclosure h2 { margin: 16px 0 8px; color: var(--ink); font-size: 15px; line-height: 1.4; }
+.copy-disclosure p { margin: 0 0 14px; }
+.community-note { margin: 20px 0; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.community-note h2 { margin: 0 0 8px; color: var(--mint); font-size: 16px; line-height: 1.4; }
+.community-note p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.community-note p + p { margin-top: 10px; }
+
 .home-formation-card.no-circle { border-color: #5b5565; background: linear-gradient(145deg,#24273a,#1b2232); }
 .no-circle-card, .history-summary, .result-neutral, .circle-result {
   margin-top: 22px; padding: 19px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel);

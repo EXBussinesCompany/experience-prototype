@@ -125,7 +125,7 @@ const translations = {
   "Ustawienia": "Setup",
   "miasto, język i dostępność": "city, language, and availability",
   "Subskrypcja": "Membership",
-  "59 PLN bez fałszywej gwarancji": "PLN 59 without a false guarantee",
+  "59 PLN / miesiąc · zasady odnowienia": "PLN 59 / month · renewal terms",
   "Ten tydzień": "This week",
   "nie nastrój na zawsze": "not a permanent mood",
   "Tworzymy krąg": "Forming the circle",
@@ -204,7 +204,11 @@ const translations = {
   "KOSMICZNA WARSTWA": "COSMIC LAYER",
   "Dodaj kontekst.": "Add context.",
   "Nie wyrok.": "Not a verdict.",
-  "Data urodzenia pomaga tworzyć codzienne podpowiedzi i tematy dla kręgu. Nigdy nie blokuje spotkań ani decyzji.": "Your birth date helps shape daily prompts and circle topics. It never blocks meetings or decisions.",
+  "Poznaj swój kosmiczny kontekst i odkrywaj tematy do rozmowy z innymi.": "Explore your cosmic context and discover things to talk about with others.",
+  "Po co pytamy o dane urodzenia?": "Why do we ask for birth details?",
+  "Data urodzenia pomaga dopasować grupę wiekową. Data, godzina i miejsce urodzenia służą też do stworzenia osobistej mapy astrologicznej i codziennych inspiracji.": "Your birth date helps match your age group. Your date, time and place of birth also help create a personal astrology chart and daily inspiration.",
+  "Gdy społeczność urośnie, ten kontekst może uzupełniać dobór osób do przyjaźni, wspólnych doświadczeń lub relacji. Najważniejsze pozostają wspólny język, dostępność i preferencje.": "As the community grows, this context may complement matching for friendship, shared experiences or relationships. Shared language, availability and preferences remain the priority.",
+  "Astrologia to inspiracja do refleksji, nie naukowa miara zgodności. Nie musisz znać godziny urodzenia i nigdy nie musisz czekać na układ gwiazd.": "Astrology is an invitation to reflect, not a scientific measure of compatibility. You do not need to know your birth time, and you never need to wait for the stars to align.",
   "DATA URODZENIA": "DATE OF BIRTH",
   "MIEJSCE URODZENIA": "PLACE OF BIRTH",
   "GODZINA": "TIME",
@@ -223,13 +227,19 @@ const translations = {
   "Szukamy osób z pasującym terminem i rytmem": "We look for people with a matching time and pace",
   "Szybsza zwykła obsługa": "Faster standard support",
   "Pilne zgłoszenia bezpieczeństwa zawsze mają ten sam priorytet": "Urgent safety reports always have the same priority",
-  "Spotkanie nie jest gwarantowane": "A meeting is not guaranteed",
-  "Premium pozostaje aktywne także wtedy, gdy w danym tygodniu nie zbierze się wystarczająca grupa.": "Premium remains active even when not enough people form a group that week.",
+  "Anuluj odnowienie w dowolnym momencie": "Cancel renewal anytime",
+  "Subskrypcja odnawia się automatycznie za 59 PLN co miesiąc do czasu anulowania. Po anulowaniu zachowujesz dostęp do końca opłaconego okresu.": "Your subscription renews automatically at PLN 59 each month until cancelled. After cancelling, you keep access until the end of the paid period.",
+  "Warunki Premium": "Premium terms",
+  "Płatności i odnowienie": "Payments and renewal",
+  "Aby uniknąć kolejnego obciążenia, anuluj odnowienie przed następną datą rozliczenia w miejscu zakupu. Usunięcie aplikacji nie anuluje subskrypcji.": "To avoid another charge, cancel renewal before the next billing date where you purchased the subscription. Deleting the app does not cancel your subscription.",
+  "Jak działa dobór": "How matching works",
+  "Premium zapewnia dostęp do funkcji i priorytetowy dobór. Nie jest biletem na wydarzenie i nie gwarantuje utworzenia kręgu, spotkania, konkretnego składu ani terminu. Wynik zależy od dostępności pasujących osób i ich potwierdzeń.": "Premium provides access to features and priority matching. It is not an event ticket and does not guarantee a circle, meeting, specific group or date. The outcome depends on available compatible people and their confirmations.",
+  "Opłata za Premium obowiązuje także w okresie bez spotkań. Wydatki w lokalu opłacasz osobno.": "The Premium fee still applies during periods without meetings. You pay venue expenses separately.",
+  "Prototyp: ten ekran nie pobiera płatności.": "Prototype: this screen does not collect payments.",
   "Weryfikacja jest opcjonalna": "Verification is optional",
   "Telefon lub selfie możesz dodać później. Nie blokujemy dostępu do kręgu.": "You can add a phone number or selfie later. Verification does not block circle access.",
   "Aktywuj Premium za 59 PLN": "Activate Premium for PLN 59",
   "Przywróć zakup": "Restore purchase",
-  "Miesięczne odnowienie · anulowanie w dowolnym momencie · prototyp": "Monthly renewal · cancel anytime · prototype",
   "PŁATNOŚĆ W TOKU": "PAYMENT PROCESSING",
   "Potwierdzamy aktywację": "Confirming activation",
   "To zwykle trwa chwilę. Nie pobieramy opłaty ponownie.": "This usually takes a moment. We will not charge you again.",
@@ -254,7 +264,10 @@ const translations = {
   "Szukamy poprzedniej subskrypcji": "Looking for a previous subscription",
   "Sprawdzimy zakupy przypisane do Twojego konta sklepu.": "We will check purchases linked to your store account.",
   "Przywróć wcześniejszy zakup": "Restore a previous purchase",
-  "miesięcznie · bez gwarancji spotkania": "monthly · meeting not guaranteed",
+  "za miesiąc Premium": "per month of Premium",
+  "Społeczność dopiero rośnie": "Our community is just getting started",
+  "Zbieramy pierwsze osoby w Warszawie. Dobór może potrwać dłużej, gdy niewiele osób pasuje do Twoich ustawień.": "We are welcoming the first people in Warsaw. Matching may take longer while fewer people fit your preferences.",
+  "Zostań z nami — możesz zamknąć aplikację i wrócić później. W zakładce Krąg włącz powiadomienie o gotowym planie, zamiast sprawdzać codziennie.": "Stay with us — you can close the app and come back later. Turn on the plan notification in Circle instead of checking every day.",
   "TYLKO NA TEN TYDZIEŃ": "ONLY FOR THIS WEEK",
   "Który wieczór brzmi": "Which kind of evening feels",
   "teraz dobrze?": "right this week?",
@@ -648,13 +661,18 @@ function profile() {
 
   return `<section class="screen setup-screen">
     ${topbar('', true)}${progress(3)}
-    <p class="eyebrow">KOSMICZNA WARSTWA</p><h1 class="display">Dodaj kontekst.<br><strong>Nie wyrok.</strong></h1><p class="lead">Data urodzenia pomaga tworzyć codzienne podpowiedzi i tematy dla kręgu. Nigdy nie blokuje spotkań ani decyzji.</p>
+    <p class="eyebrow">KOSMICZNA WARSTWA</p><h1 class="display">Dodaj kontekst.<br><strong>Nie wyrok.</strong></h1><p class="lead">Poznaj swój kosmiczny kontekst i odkrywaj tematy do rozmowy z innymi.</p>
+    <details class="copy-disclosure birth-explainer"><summary>Po co pytamy o dane urodzenia?</summary><p>Data urodzenia pomaga dopasować grupę wiekową. Data, godzina i miejsce urodzenia służą też do stworzenia osobistej mapy astrologicznej i codziennych inspiracji.</p><p>Gdy społeczność urośnie, ten kontekst może uzupełniać dobór osób do przyjaźni, wspólnych doświadczeń lub relacji. Najważniejsze pozostają wspólny język, dostępność i preferencje.</p><p>Astrologia to inspiracja do refleksji, nie naukowa miara zgodności. Nie musisz znać godziny urodzenia i nigdy nie musisz czekać na układ gwiazd.</p></details>
     <label class="field-label">DATA URODZENIA</label><button class="field-row"><span>14 · 08 · 1992</span><b>⌄</b></button>
     <label class="field-label">MIEJSCE URODZENIA</label><button class="field-row"><span>Mińsk, Białoruś</span><b>⌄</b></button>
     <label class="field-label">GODZINA <small>OPCJONALNIE</small></label><button class="field-row muted-field"><span>Nie znam dokładnej godziny</span><b>+</b></button>
     <label class="consent"><input type="checkbox" data-adult ${state.adultConfirmed ? 'checked' : ''}><span>Potwierdzam, że mam co najmniej 18 lat</span></label>
     <div class="setup-bottom"><button class="primary" data-action="continue-membership" ${state.adultConfirmed ? '' : 'disabled'}>Zobacz, co otrzymasz</button></div>
   </section>`;
+}
+
+function premiumTerms() {
+  return `<details class="copy-disclosure premium-terms"><summary>Warunki Premium</summary><h2>Płatności i odnowienie</h2><p>Subskrypcja odnawia się automatycznie za 59 PLN co miesiąc do czasu anulowania. Po anulowaniu zachowujesz dostęp do końca opłaconego okresu.</p><p>Aby uniknąć kolejnego obciążenia, anuluj odnowienie przed następną datą rozliczenia w miejscu zakupu. Usunięcie aplikacji nie anuluje subskrypcji.</p><h2>Jak działa dobór</h2><p>Premium zapewnia dostęp do funkcji i priorytetowy dobór. Nie jest biletem na wydarzenie i nie gwarantuje utworzenia kręgu, spotkania, konkretnego składu ani terminu. Wynik zależy od dostępności pasujących osób i ich potwierdzeń.</p><p>Opłata za Premium obowiązuje także w okresie bez spotkań. Wydatki w lokalu opłacasz osobno.</p><p>Prototyp: ten ekran nie pobiera płatności.</p></details>`;
 }
 
 function membership() {
@@ -666,16 +684,17 @@ function membership() {
     expired: ['PREMIUM WYGASŁO', 'Dobór został zatrzymany', 'Historia i profil zostają. Aktywuj Premium, aby wrócić do cotygodniowych rund.', 'Aktywuj ponownie'],
     restore: ['PRZYWRACANIE ZAKUPU', 'Szukamy poprzedniej subskrypcji', 'Sprawdzimy zakupy przypisane do Twojego konta sklepu.', 'Przywróć zakup']
   }[state.paymentState];
-  if (payment) return `<section class="screen membership-screen payment-state-screen">${topbar('', true)}<div class="state-symbol" aria-hidden="true">◎</div><p class="eyebrow">${payment[0]}</p><h1 class="display">${payment[1]}</h1><p class="lead">${payment[2]}</p><div class="payment-value"><b>59 PLN</b><span>miesięcznie · bez gwarancji spotkania</span></div><button class="primary" data-action="payment-action">${payment[3]}</button><button class="text-action" data-action="restore">Przywróć wcześniejszy zakup</button></section>`;
+  if (payment) return `<section class="screen membership-screen payment-state-screen">${topbar('', true)}<div class="state-symbol" aria-hidden="true">◎</div><p class="eyebrow">${payment[0]}</p><h1 class="display">${payment[1]}</h1><p class="lead">${payment[2]}</p><div class="payment-value"><b>59 PLN</b><span>za miesiąc Premium</span></div><button class="primary" data-action="payment-action">${payment[3]}</button><button class="text-action" data-action="restore">Przywróć wcześniejszy zakup</button>${premiumTerms()}</section>`;
   return `<section class="screen membership-screen">
     ${topbar('', true)}
     <div class="membership-orbit" aria-hidden="true"><span>✦</span><i></i></div>
     <p class="eyebrow">EXPERIENCE PREMIUM</p><h1 class="display">Nie kupujesz wejścia.<br><strong>Kupujesz ciągłość.</strong></h1>
     <div class="price"><strong>59</strong><span>PLN<br><small>/ MIESIĄC</small></span></div>
     <ul class="benefits"><li><i>01</i><span><b>Pełny codzienny nawigator</b><small>Dostępny od razu po aktywacji</small></span></li><li><i>02</i><span><b>Priorytetowy dobór co tydzień</b><small>Szukamy osób z pasującym terminem i rytmem</small></span></li><li><i>03</i><span><b>Szybsza zwykła obsługa</b><small>Pilne zgłoszenia bezpieczeństwa zawsze mają ten sam priorytet</small></span></li></ul>
-    <div class="subscription-rule"><span>i</span><p><b>Spotkanie nie jest gwarantowane</b><br>Premium pozostaje aktywne także wtedy, gdy w danym tygodniu nie zbierze się wystarczająca grupa.</p></div>
+    <div class="subscription-rule"><span aria-hidden="true">↻</span><p><b>Anuluj odnowienie w dowolnym momencie</b><br>Subskrypcja odnawia się automatycznie za 59 PLN co miesiąc do czasu anulowania. Po anulowaniu zachowujesz dostęp do końca opłaconego okresu.</p></div>
     <div class="optional-trust"><span>◎</span><p><b>Weryfikacja jest opcjonalna</b><br>Telefon lub selfie możesz dodać później. Nie blokujemy dostępu do kręgu.</p></div>
-    <button class="primary" data-action="activate-premium">Aktywuj Premium za 59 PLN</button><button class="text-action" data-action="restore">Przywróć zakup</button><p class="fine">Miesięczne odnowienie · anulowanie w dowolnym momencie · prototyp</p>
+    ${premiumTerms()}
+    <button class="primary" data-action="activate-premium">Aktywuj Premium za 59 PLN</button><button class="text-action" data-action="restore">Przywróć zakup</button><p class="fine">Prototyp: ten ekran nie pobiera płatności.</p>
   </section>`;
 }
 
@@ -699,6 +718,12 @@ function formingNodes() {
   </div>`;
 }
 
+function communityNote() {
+  // Demo-only early-community context, not a claim about a real audience count.
+  if (state.demoScenario !== 'new' || state.formingStage === 3) return '';
+  return `<aside class="community-note"><h2>Społeczność dopiero rośnie</h2><p>Zbieramy pierwsze osoby w Warszawie. Dobór może potrwać dłużej, gdy niewiele osób pasuje do Twoich ustawień.</p><p>Zostań z nami — możesz zamknąć aplikację i wrócić później. W zakładce Krąg włącz powiadomienie o gotowym planie, zamiast sprawdzać codziennie.</p></aside>`;
+}
+
 function home() {
   const ready = state.formingStage === 3;
   const noCircle = state.formingStage === 0;
@@ -713,6 +738,7 @@ function home() {
     <button class="moon-today-card" data-route="lunar"><span class="moon-disc" aria-hidden="true"><i></i></span><span><small>KSIĘŻYC DZISIAJ · NÓW</small><b>Mały pierwszy krok</b><em>Nie blokuje planów ani spotkań</em></span><i>›</i></button>
     ${state.oneOff.entry()}
     <div class="today-next-card"><span>${nextStep.label}</span><strong>${nextStep.title}</strong><p>${nextStep.copy}</p><button class="secondary" data-route="${nextStep.route}">${nextStep.action}</button></div>
+    ${communityNote()}
   </section>${nav('home')}`;
 }
 
@@ -731,10 +757,11 @@ function lunar() {
 function circle() {
   const count = state.formingStage === 0 ? 0 : state.formingStage === 1 ? 1 : state.formingStage === 2 ? 2 : 4;
   const ready = state.formingStage === 3;
-  if (state.formingStage === 0) return `<section class="screen pending-plan-screen">${topbar('experience°', false, '?')}<p class="eyebrow">KRĄG / RUNDA ZAKOŃCZONA</p><h1 class="display">Nie zebraliśmy<br><strong>grupy na ten tydzień.</strong></h1><p class="lead">To nie jest Twoja wina i nie musisz nic robić. W poniedziałek automatycznie zaczniemy nową rundę.</p><div class="no-circle-card"><span>NASTĘPNA RUNDA</span><h2>Poniedziałek · 09:00</h2><p>Zachowamy miasto, język i dostępność. Przed startem możesz zmienić wybór na kolejny tydzień.</p><button class="secondary" data-route="pulse">Zmień wybór</button></div></section>${nav('circle')}`;
+  if (state.formingStage === 0) return `<section class="screen pending-plan-screen">${topbar('experience°', false, '?')}<p class="eyebrow">KRĄG / RUNDA ZAKOŃCZONA</p><h1 class="display">Nie zebraliśmy<br><strong>grupy na ten tydzień.</strong></h1><p class="lead">To nie jest Twoja wina i nie musisz nic robić. W poniedziałek automatycznie zaczniemy nową rundę.</p><div class="no-circle-card"><span>NASTĘPNA RUNDA</span><h2>Poniedziałek · 09:00</h2><p>Zachowamy miasto, język i dostępność. Przed startem możesz zmienić wybór na kolejny tydzień.</p><button class="secondary" data-route="pulse">Zmień wybór</button></div>${communityNote()}<button class="secondary section-action" data-action="notify-ready">${state.readyNotification ? '✓ Powiadomienie włączone' : 'Powiadom mnie, gdy plan będzie gotowy'}</button></section>${nav('circle')}`;
   if (!ready) return `<section class="screen forming-screen circle-forming-screen">
     ${topbar('experience°', false, '?')}
     <p class="eyebrow">KRĄG / TEN TYDZIEŃ</p><h1 class="display">Szukamy ludzi<br><strong>w Twoim rytmie.</strong></h1><p class="lead">Możesz korzystać z całej aplikacji. Tutaj zobaczysz wyłącznie osoby, które naprawdę przyjęły zaproszenie.</p>
+    ${communityNote()}
     ${formingNodes()}
     <div class="forming-status"><div><span>${count} / 6</span><b>MINIMUM 4, ABY POWSTAŁ PLAN</b></div><i><b style="width:${count / 6 * 100}%"></b></i></div>
     <div class="forming-actions"><button class="primary" data-action="notify-ready">${state.readyNotification ? '✓ Powiadomienie włączone' : 'Powiadom mnie, gdy plan będzie gotowy'}</button><button class="text-action" data-route="pulse">Zmień wybór na ten tydzień</button><p class="forming-wait-note">Nie musisz zostawać na tym ekranie. Dobór aktualizuje się w tle.</p><div class="prototype-simulation"><small>TYLKO PROTOTYP · ZOSTANIE USUNIĘTE</small><button class="secondary" data-action="simulate-forming">Symuluj kolejny etap</button></div></div>

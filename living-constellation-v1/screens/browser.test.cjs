@@ -35,6 +35,78 @@ function urlFor(screen, overrides = {}) {
     assert.match(page.url(), /living-constellation-v1\/screens\/\?screen=circle/);
     assert.match(await page.locator('.circle-forming-screen h1').innerText(), /We are looking for people/);
 
+    // September feedback: renewal terms, quieter disclosures and early-community context.
+    for (const lang of ['pl', 'en']) {
+      await page.goto(urlFor('membership', { lang, payment: 'offer' }));
+      const terms = page.locator('.premium-terms');
+      assert.equal(await terms.getAttribute('open'), null);
+      assert.match(await page.locator('.subscription-rule').innerText(), lang === 'en' ? /renews automatically/ : /odnawia się automatycznie/);
+      assert.doesNotMatch(await page.locator('.membership-screen').innerText(), /not guaranteed|nie jest gwarantowane/);
+      await terms.locator('summary').click();
+      assert.match(await terms.innerText(), lang === 'en' ? /does not guarantee/ : /nie gwarantuje/);
+      await terms.locator('summary').click();
+      await page.locator('[data-action="activate-premium"]').click();
+      assert.equal(new URL(page.url()).searchParams.get('payment'), 'processing');
+      for (const payment of ['processing', 'declined', 'active', 'cancelled', 'expired', 'restore']) {
+        await page.goto(urlFor('membership', { lang, payment }));
+        assert.doesNotMatch(await page.locator('.payment-value').innerText(), /guarant|gwaranc/);
+        if (payment === 'cancelled') assert.match(await page.locator('.lead').innerText(), lang === 'en' ? /will not renew automatically/ : /nie odnowi się automatycznie/);
+      }
+      await page.goto(urlFor('profile', { lang, step: '2' }));
+      assert.equal(await page.locator('[data-multi="availability"]').count(), 3);
+      await page.goto(urlFor('profile', { lang, step: '3' }));
+      await page.locator('.birth-explainer summary').click();
+      assert.match(await page.locator('.birth-explainer').innerText(), lang === 'en' ? /date, time and place/ : /Data, godzina i miejsce/);
+      for (const screen of ['home', 'circle']) {
+        for (const stage of ['0', '1', '2']) {
+          await page.goto(urlFor(screen, { lang, stage }));
+          assert.equal(await page.locator('.community-note').count(), 1);
+        }
+        await page.goto(urlFor(screen, { lang, stage: '3', demo: 'ready' }));
+        assert.equal(await page.locator('.community-note').count(), 0);
+        await page.goto(urlFor(screen, { lang, stage: '1', demo: 'returning' }));
+        assert.equal(await page.locator('.community-note').count(), 0);
+      }
+    }
+
+    for (const width of [320, 390, 430, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const lang of ['pl', 'en']) {
+        for (const [screen, extra] of [
+          ['membership', { payment: 'offer' }],
+          ['membership', { payment: 'cancelled' }],
+          ['membership', { payment: 'processing' }],
+          ['profile', { step: '3' }],
+          ['home', {}], ['circle', {}], ['circle', { stage: '0' }],
+        ]) {
+          await page.goto(urlFor(screen, { lang, ...extra }));
+          const disclosure = page.locator('.copy-disclosure summary');
+          if (await disclosure.count()) await disclosure.first().click();
+          const layout = await page.locator('#app > .screen').evaluate(el => ({
+            bodyOverflow: document.documentElement.scrollWidth > innerWidth + 1,
+            screenOverflow: el.scrollWidth > el.clientWidth + 1,
+            badText: /undefined|NaN/.test(el.textContent),
+          }));
+          assert.deepEqual(layout, { bodyOverflow: false, screenOverflow: false, badText: false }, `${width}/${lang}/${screen}/${extra.payment || extra.stage || ''}`);
+          if (screen === 'circle' && !extra.stage) {
+            const separated = await page.evaluate(() => document.querySelector('.community-note').getBoundingClientRect().bottom <= document.querySelector('.forming-orbit').getBoundingClientRect().top);
+            assert.equal(separated, true, 'community text must not overlap the orbit');
+          }
+          if (width === 390 && lang === 'en' && (screen === 'profile' || screen === 'membership' && extra.payment === 'offer')) {
+            if (screen === 'membership') {
+              await disclosure.first().click();
+              await page.locator('.subscription-rule').scrollIntoViewIfNeeded();
+            } else await page.locator('.birth-explainer').scrollIntoViewIfNeeded();
+            await page.locator('.phone').screenshot({ path: `/private/tmp/experience-feedback-${screen}.png` });
+          }
+          if (width === 390 && lang === 'en' && screen === 'circle' && !extra.stage) {
+            await page.locator('.phone').screenshot({ path: '/private/tmp/experience-feedback-circle.png' });
+          }
+        }
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+
     for (const lang of ['pl', 'en']) {
       for (const screen of ['welcome', 'membership', 'home', 'circle', 'plan', 'meeting', 'after', 'account', 'safety']) {
         await page.goto(urlFor(screen, { lang }), { waitUntil: 'domcontentloaded' });
