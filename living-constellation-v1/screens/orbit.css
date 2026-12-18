@@ -1,0 +1,237 @@
+/* Shared night sky. Keep controls still so moving planets never become targets. */
+:root {
+  --night:#10192a;
+  --panel:#1a293f;
+  --line:#374964;
+  --muted:#bdcbe1;
+  --mint:#b1cefc;
+  --acid:#b1cefc;
+}
+.night-sky {
+  background:
+    url(art/stars.svg) center top / 410px auto repeat-x,
+    radial-gradient(ellipse 75% 370px at 48% 190px, #29447180, transparent),
+    linear-gradient(#162746, var(--night) 480px);
+  background-attachment:local;
+}
+.phone-status, .phone-island { display:none }
+.demo-layer .demo-trigger, .language-switch {
+  top:env(safe-area-inset-top,0px);
+  border:0;
+  background:#132139f5;
+  border-radius:14px;
+}
+.demo-layer .demo-trigger { left:auto; right:14px; transform:none; font-size:10px; cursor:pointer }
+.language-switch { left:12px }
+.app { container-type:size }
+.app .bottom-nav { left:0; right:0; bottom:0; border-radius:0; background:#142138fa }
+.app .screen:has(+ .bottom-nav) { height:calc(100% - 74px); padding-bottom:12px }
+.app .screen { padding-top:calc(52px + env(safe-area-inset-top,0px)); scroll-padding-top:52px }
+.screen .primary, .screen .secondary, .screen .text-action { min-height:44px }
+.screen .primary { font-size:15px; font-weight:650 }
+.screen .primary:disabled { background:#2b3c58; color:#b4c5dc; opacity:1 }
+.screen .text-action { color:#c5d4eb; font-size:14px }
+.screen .display, .circle-heading h1 { font:550 30px/1.12 "Avenir Next",sans-serif; letter-spacing:-.04em }
+.screen .community-note, .why-circle { margin:8px 0; padding:0 0 4px; border-bottom:0 }
+.why-circle { border-top:1px solid var(--line); margin-top:0 }
+.community-note summary, .why-circle summary { min-height:44px; padding:12px 0; color:var(--mint); font-size:14px; cursor:pointer }
+.why-circle p, .forming-actions p { color:var(--muted); line-height:1.45; font-size:14px; margin:0 }
+.circle-heading, .circle-heading button { display:flex; align-items:center; justify-content:space-between }
+.circle-heading h1, .circle-heading p { margin:0 }
+.circle-heading p, .day-screen .home-head span:last-child { color:var(--muted); font-size:14px }
+.circle-heading button { min-height:44px; background:none; border:0; gap:4px; padding:0; color:var(--mint); cursor:pointer; font-size:14px }
+.circle-heading .mi { width:15px }
+.circle-sky, .circle-forming-screen .circle-sky {
+  position:relative;
+  width:100%;
+  max-width:clamp(242px,39cqh,380px);
+  aspect-ratio:390/291;
+  height:auto;
+  min-height:0;
+  margin:4px auto 10px;
+  flex:none;
+  overflow:visible;
+  background:url(art/tracks.svg) center / contain no-repeat;
+}
+.sky-person {
+  position:absolute; translate:-50% -50%; width:65px; display:grid; justify-items:center; gap:5px;
+  font-size:13px; font-weight:550; border:0; background:none; cursor:pointer; padding:0;
+}
+.sky-person span:last-child { padding:0 5px; background:#142039e3; border-radius:8px }
+.sky-maja { left:31%; top:17% }
+.sky-olek { left:82%; top:32% }
+.sky-nina { left:69%; top:80% }
+.sky-self { left:16%; top:61% }
+.planet.avatar-you, .meet-initial.avatar-you { --light:#ebeeff; --tone:#a3c4ff; --dark:#6b7cd0 }
+.planet.avatar-rose, .meet-initial.avatar-rose { --light:#ffe7ce; --tone:#f7a087; --dark:#b9626a }
+.planet.avatar-blue, .meet-initial.avatar-blue { --light:#d7f8e9; --tone:#83d3c4; --dark:#47919b }
+.planet.avatar-sand, .meet-initial.avatar-sand { --light:#fff5cd; --tone:#efc17d; --dark:#bd805c }
+.planet, .meet-faces .meet-initial {
+  background:radial-gradient(circle at 30% 20%,var(--light),var(--tone) 56%,var(--dark));
+  color:#162037;
+}
+.planet {
+  position:relative; display:grid; place-items:center; isolation:isolate; overflow:hidden;
+  width:46px; height:46px; border-radius:50%; border:1px solid #dfeeff70;
+  box-shadow:0 0 0 4px #111c32,0 0 0 5px #93b4ec52,0 0 22px color-mix(in srgb,var(--tone) 28%,transparent);
+  font-size:18px; font-weight:600; transition:box-shadow .25s,transform .25s;
+}
+.planet::before {
+  content:''; position:absolute; width:135%; height:42%; border-radius:100%;
+  transform:rotate(-30deg); box-shadow:0 4px #fff3,0 9px #fff2,0 14px #18284610; left:-31%; top:-2%; z-index:-1;
+}
+.sky-person:is(:hover,:focus-visible) .planet { transform:translateY(-3px); box-shadow:0 0 0 4px #162645,0 0 0 6px var(--tone) }
+.sky-count {
+  position:absolute; left:50%; top:50%; translate:-50% -50%; width:29%; aspect-ratio:1;
+  border-radius:50%; background:radial-gradient(ellipse at 33% 15%,#334c77,#1a2c4b 75%);
+  box-shadow:inset 0 0 0 1px #98bbeb55,0 0 35px #579af03b;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+.sky-count b { font-size:clamp(22px,6.8cqw,28px); letter-spacing:-1px; font-weight:550; line-height:1.1 }
+.sky-count b span { color:#b8cbee; font-size:.7em }
+.sky-count small { color:#d5e2f7; font-size:12px }
+.sky-count svg { width:120%; height:120%; position:absolute; transform:rotate(-90deg); fill:none; stroke-width:3; stroke-linecap:round; stroke:#425675 }
+.sky-count .lit { stroke:#b0d1ff; filter:drop-shadow(0 0 3px #78adff88) }
+.answered::before { content:''; position:absolute; inset:-10%; border:2px solid #9de7db; border-radius:50%; animation:ring-out .85s ease-out both }
+@keyframes ring-out { from { transform:scale(.8); opacity:.8 } to { transform:scale(1.7); opacity:0 } }
+.poll-spark { position:fixed; z-index:50; pointer-events:none; width:9px; height:9px; border-radius:50%; background:#fff5cb; box-shadow:0 0 10px 4px #f6d79a99; transform:translate(-50%,-50%) }
+.dust { position:absolute; left:78%; top:32%; height:7px; width:7px; background:#dae8ff; box-shadow:0 0 12px 4px #76adff70; border-radius:50%; animation:gather 4s ease-in-out infinite }
+.dust:nth-last-child(2) { left:61%; top:87%; animation-delay:-2s }
+.dust:last-child { left:51%; top:12%; animation-delay:-1s }
+@keyframes gather { 0%,100% { opacity:.2; transform:translate(18px,-8px) scale(.5) } 50% { opacity:1; transform:none } }
+.circle-forming-screen .forming-actions { margin-top:0; text-align:center; gap:6px }
+.activity-poll {
+  background:linear-gradient(165deg,#1d2b45,#162338 52%,#141f33);
+  border-top:1px solid #405371; border-radius:28px 28px 0 0;
+  margin:0 -18px; padding:16px 18px 0;
+}
+.poll-deadline { display:flex; align-items:center; gap:6px; font-size:13px; color:#bcd3f5; margin-bottom:6px }
+.poll-deadline svg { width:16px }
+.activity-poll h2 { font-size:23px; letter-spacing:-.04em; font-weight:600; line-height:1.2; margin:0 }
+.activity-poll p { margin:5px 0 12px; color:var(--muted); font-size:14px; line-height:1.35 }
+.activity-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px }
+.activity-options button, .oneoff-ui .choices .choice {
+  border:1px solid #485e80; background:#1a293f; position:relative; border-radius:17px;
+  overflow:hidden; display:flex; flex-direction:column; align-items:center; gap:0;
+  cursor:pointer; padding:0 0 10px; transition:background .22s,border-color .22s;
+}
+.activity-options button[aria-pressed=true], .oneoff-ui .choices .choice[aria-pressed=true] {
+  border-color:#b1d1ff; box-shadow:0 0 0 1px #b1d1ff inset; background:#2c4366;
+}
+.activity-options img, .choice img { width:100%; height:clamp(52px,9cqh,84px); object-fit:cover; display:block; margin-bottom:6px; transition:transform .28s ease }
+.activity-options [aria-pressed=true] img, .choice[aria-pressed=true] img { transform:scale(1.07) translateY(-2px) }
+.activity-options i, .oneoff-ui .choices .choice .tick {
+  position:absolute; top:6px; right:6px; border-radius:50%; background:#10182a80;
+  width:19px; height:19px; color:transparent; border:1px solid #ecf1ff88; display:grid; place-items:center; font:700 14px/1 sans-serif;
+}
+.activity-options [aria-pressed=true] i, .oneoff-ui .choice[aria-pressed=true] .tick svg { background:#c1ddff; color:#152743; border-radius:50% }
+.activity-options strong { font-size:14px; font-weight:600 }
+.activity-options span { font-size:13px; color:#d0def0; margin-top:2px }
+.poll-hint { font-size:13px; text-align:center; padding:9px 0; color:#bdcbe1 }
+.activity-poll .text-action { display:block; margin:0 auto }
+.submitted .activity-options button { cursor:default }
+.submitted [aria-pressed=false] { opacity:.64 }
+.submitted [aria-pressed=true] { border-color:#a3d8c6; box-shadow:none }
+.submitted .primary { margin-bottom:12px }
+.member-sheet { background:#1b2a43; color:#f2f6ff; padding:24px; border:1px solid #425675; border-radius:28px; width:min(calc(100% - 32px),354px); text-align:center; box-shadow:0 20px 70px #080f1d8a }
+.member-sheet::backdrop { background:#071225b8; backdrop-filter:blur(4px) }
+.member-sheet .planet { width:70px; height:70px; font-size:26px; margin:6px auto 22px }
+.member-sheet h2 { margin:0 0 6px }
+.member-sheet p { color:#d2dff4; font-size:16px; margin-bottom:20px }
+.member-sheet[open] { animation:rise-in .2s ease-out }
+@keyframes rise-in { from { translate:0 18px; opacity:.5 } }
+
+/* The same set of illustrated activities appears on both meeting paths. */
+.day-screen .home-head { min-height:40px }
+.day-screen h1 { margin:14px 0 0 }
+.day-moon {
+  display:flex; text-align:left; align-items:center; gap:20px; min-height:120px;
+  padding:12px 0 16px 10px; background:none; border:0; cursor:pointer; width:100%;
+}
+.day-moon small, .day-moon b { display:block }
+.day-moon small { font-size:11px; color:var(--mint); letter-spacing:.06em }
+.day-moon b { font-size:18px; margin-top:4px; font-weight:550 }
+.day-moon .mi { margin-left:auto; color:var(--mint) }
+.moon-body, .night-sky .lunar-rings i, .welcome-sky .sky-core {
+  border-radius:50%; background:radial-gradient(circle at 74% 77%,#101b33 28%,#21375c 67%,#6e94d1 95%);
+  box-shadow:inset 2px 2px 3px #cbdffc,0 0 25px #82b6ff59,0 0 0 9px #accfff0d,0 0 0 10px #accfff2b;
+}
+.moon-body { position:relative; flex:none; width:68px; height:68px }
+.moon-body::after {
+  content:"✦"; position:absolute; color:#ffe4ad; top:4px; right:0; font-size:18px;
+  animation:moon-rise 1s ease-out both;
+}
+@keyframes moon-rise { from { opacity:0; transform:translate(-15px,12px) } }
+.day-screen .meet-card.next { margin-top:0 }
+.day-screen .oneoff-entry { background:none; margin:0 }
+.day-screen .day-moon + .oneoff-entry .meet-empty { background:var(--acid); color:#203955 }
+.day-screen .day-moon + .oneoff-entry :is(.mi,b) { color:var(--night) }
+.meet-card .meet-activity { display:flex; gap:12px; align-items:center; margin:11px 0 }
+.meet-activity img { width:68px; height:50px; border-radius:13px }
+.meet-card .meet-activity strong { margin:0; font-size:21px }
+.meet-card .meet-footer { margin-top:10px; padding-top:9px }
+.meet-plan .meet-card { padding:14px }
+.meet-plan .meet-head { margin:0 }
+.meet-plan h1.display { margin:4px 0 15px }
+.meet-initial.checked-in { box-shadow:0 0 0 3px #8bdcc2, 0 0 18px #76eedb93 }
+.oneoff-screen > .topbar { margin-bottom:0 }
+.oneoff-ui:has([data-oo-format]) .section { margin-top:16px }
+.oneoff-ui:has([data-oo-format]) :is(.actions, .notice) { margin-top:12px }
+.oneoff-ui .choices .choice { align-items:center; font-size:14px; min-height:0 }
+.oneoff-ui .choices .choice img { height:auto; aspect-ratio:114/83 }
+.oneoff-ui .choices .choice .tick svg { width:17px; height:17px }
+.welcome-screen .sky-dot { width:24px; height:24px; background:radial-gradient(circle at 28% 22%,#fff5cd,#f7a087 55%,#b9626a); animation:rise-in .65s ease-out }
+.welcome-screen .sky-dot.b { width:38px; height:38px; background:radial-gradient(circle at 28% 22%,#d7f8e9,#83d3c4 55%,#47919b) }
+.welcome-screen .sky-dot.c { width:28px; height:28px; background:radial-gradient(circle at 28% 22%,#fff5cd,#efc17d 55%,#bd805c) }
+.welcome-screen .welcome-sky { flex:1; min-height:190px; max-height:330px; margin:8px 0 }
+.welcome-screen .welcome-copy h1 { line-height:1.04; letter-spacing:-.05em }
+.mutual-stars,.arrival-planets { display:flex; justify-content:space-between; align-items:center; margin:16px 0 }
+.arrival-planets .planet, .arrival-planets i { width:30px; height:30px; font-size:14px; display:grid; place-items:center; border-radius:50%; font-style:normal }
+.arrival-planets span:not(.here) > * { opacity:.42; filter:grayscale(1) }
+.arrival-planets .here > * { box-shadow:0 0 0 2px #122137,0 0 0 4px #90e2cc,0 0 19px #8ae8cc66 }
+.mutual-stars { justify-content:center; gap:4px }
+.mutual-stars i { width:76px; background:linear-gradient(#ffdaa3,#ffdaa3) center / 100% 1px no-repeat; text-align:center; font:22px/1 serif; color:#ffdaa3; animation:star-link .5s ease-out }
+@keyframes star-link { from { transform:scaleX(0) } }
+.history-stars .history-card { position:relative; padding-left:28px }
+.history-stars .history-card::before { content:"✦"; position:absolute; left:3px; color:#fdd69b; text-shadow:0 0 10px #ffc794; font-size:17px; top:50%; transform:translateY(-50%) }
+.history-stars .history-card:not(:last-child)::after { content:""; position:absolute; top:calc(50% + 10px); height:calc(100% - 17px); left:10px; border-left:1px dashed #d1b386 }
+@container (max-width:355px) {
+  .activity-poll { padding:12px 12px 0 }
+  .activity-options { gap:6px }
+  .activity-options strong, .activity-options span { font-size:12px }
+  .activity-poll h2, .meet-card .meet-activity strong { font-size:19px }
+  .circle-heading h1 { font-size:26px }
+  .sky-person .planet { width:40px; height:40px }
+  .sky-count small { font-size:11px }
+}
+@container (max-height:765px) {
+  .activity-poll { padding-top:11px }
+  .activity-options img { height:54px }
+  .activity-poll p { margin:4px 0 8px; font-size:13px }
+  .activity-options button { padding-bottom:6px }
+  .activity-options span { margin-top:0 }
+  .poll-hint { padding:6px 0; font-size:12px }
+  .circle-sky { max-width:245px }
+  .sky-person .planet { width:38px; height:38px }
+  .sky-count small { font-size:11px }
+}
+@media(min-width:921px) {
+  .device-stage { position:sticky; top:0; height:100vh; align-self:start; padding:16px }
+  .guide-panel { padding-top:26px; padding-bottom:24px }
+  .guide-panel h1 { font-size:clamp(38px,4.6vw,65px); line-height:1.02 }
+  .guide-copy { margin:18px 0 24px }
+  .guide-kicker { margin-top:24px }
+  .flow-nav button { min-height:44px; color:#4e607a }
+  .flow-nav button b { font-size:14px }
+  .flow-nav button small { font-size:11px }
+  .flow-nav button.active { background:#c9d6e8 }
+}
+@media(max-height:770px) and (min-width:921px) {
+  .device-stage { position:relative; height:auto }
+}
+
+.account-hero .planet { width:54px; height:54px; margin:4px }
+.arrival p { color:var(--muted); font-size:14px; line-height:1.45 }
+@media (prefers-reduced-motion:reduce) {
+  .night-sky *, .member-sheet[open] { animation:none; transition:none }
+}

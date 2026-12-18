@@ -205,6 +205,45 @@ const server = http.createServer((req, res) => {
       await page.locator('[data-action="finish"]').click();
       assert.equal(new URL(page.url()).searchParams.get('screen'),'after');
     }
+    for (const [width,height] of [[320,700],[390,844],[430,932]]) {
+      for (const lang of ['pl','en']) {
+        await page.setViewportSize({width,height});
+        await page.goto(root+`?screen=circle&demo=ready&stage=3&lang=${lang}`);
+        const count = page.locator('.sky-count b');
+        const pick = id => page.locator(`[data-activity="${id}"]`).click();
+        const vote = action => page.locator(`[data-poll="${action}"]`).click();
+        assert.equal(await count.innerText(),'2 / 4');
+        await layout('circle poll');
+        assert.equal(await page.locator('[data-poll="save"]').isDisabled(),true);
+        assert.equal(await page.locator('[data-poll="save"]').evaluate(button =>
+          button.getBoundingClientRect().bottom <= document.querySelector('.bottom-nav').getBoundingClientRect().top),true);
+        await page.locator('[data-member="maja"]').click();
+        assert.equal(await page.locator('dialog h2').innerText(),'Maja');
+        await page.keyboard.press('Escape');
+        await pick('coffee'); await pick('dinner'); await pick('games');
+        assert.equal(await page.locator('[data-activity][aria-pressed=true]').count(),2);
+        await vote('save');
+        assert.equal(await count.innerText(),'3 / 4');
+        await tab('home').click();
+        await page.locator('.day-circle').click();
+        await page.locator('.language-switch').click();
+        assert.equal(await count.innerText(),'3 / 4');
+        await vote('edit'); await pick('coffee'); await vote('save');
+        assert.equal(await count.innerText(),'3 / 4');
+        await vote('edit'); await vote('skip');
+        assert.equal(await page.locator('[data-activity][aria-pressed=true]').count(),0);
+        assert.equal(await count.innerText(),'3 / 4');
+        await tab('plan').click();
+        await page.locator('[data-event="circle"]').click();
+        await page.locator('.meet-rsvp').waitFor();
+      }
+    }
+    await page.setViewportSize({width:1280,height:900});
+    await page.locator('.flow-nav [data-route="forming"]').click();
+    assert.equal(await page.locator('[data-member]').count(),1);
+    await page.locator('.flow-nav [data-route="circle"]').click();
+    assert.equal(await page.locator('[data-member]').count(),4);
+    console.log('PASS member previews, activity voting, skip, edit, RSVP isolation and desktop shortcuts');
     await page.goto(root+'one-off/?lang=en');
     await page.waitForSelector('.oneoff-screen');
     assert.equal(new URL(page.url()).pathname,base);

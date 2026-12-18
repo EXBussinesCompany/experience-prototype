@@ -33,7 +33,7 @@ function circleEvent() {
   const t = copyFor;
   const today = state.timing === 'today' || state.timing === 'soon';
   return {
-    kind: 'circle', title: t('Wspólna kolacja', 'Dinner together'),
+    kind: 'circle', format: 'dinner', title: t('Wspólna kolacja', 'Dinner together'),
     day: today ? 0 : 4, time: '19:00', timing: state.timing,
     cost: '40–90 zł', language: state.meetingLanguage,
     place: venueFor('warsaw', 'dinner', state.venue === 'changed'),
@@ -55,7 +55,7 @@ function eventDate(item, full = false) {
 function attendees(item, compact) {
   const roster = item.attending ? [{name:copyFor('Ty','You'), tone:'you'}, ...item.members] : item.members;
   return `<span class="meet-faces ${compact ? 'stack' : ''}">${roster.map(person =>
-    `<span><span class="meet-initial avatar-${person.tone}" aria-label="${person.name}">${person.name[0]}</span>${compact ? '' : `<small>${person.name}</small>`}</span>`).join('')}</span>`;
+    `<span><span class="meet-initial ${person.tone === 'you' && item.arrived ? 'checked-in' : ''} avatar-${person.tone}" aria-label="${person.name}">${person.name[0]}</span>${compact ? '' : `<small>${person.name}</small>`}</span>`).join('')}</span>`;
 }
 
 function meetLabel(item) {
@@ -80,7 +80,7 @@ function meetingCard(item, compact = false) {
   return `<button class="meet-card ${compact ? 'next' : ''}" data-route="${route}" data-event="${item.kind}">
     <span class="meet-row"><span class="meet-kind">${meetingIcon(item.kind === 'circle' ? 'orbit' : 'spark')}${heading}</span>
     ${compact ? '' : `<span class="meet-status ${!item.attending || item.timing === 'invite' ? 'muted' : ''}">${meetStatus(item)}</span>`}</span>
-    <strong>${item.title}</strong>
+    <span class="meet-activity"><img src="art/${item.format}.svg" alt=""><strong>${item.title}</strong></span>
     <span class="meet-line">${meetingIcon('time')}${eventDate(item)} · ${item.time}</span>
     <span class="meet-line ${item.venue !== 'normal' ? 'accent' : ''}">${meetingIcon('pin')}${review ? t('Sprawdzamy miejsce','Venue under review') : `${item.venue === 'changed' ? t('Zmiana · ','New · ') : ''}${name} · ${area}`}</span>
     ${compact ? '' : `<span class="meet-row meet-footer">${attendees(item, true)}<b>${item.cost}</b></span>`}

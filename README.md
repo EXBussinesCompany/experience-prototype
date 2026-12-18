@@ -4,6 +4,14 @@ One interactive app, published from this repository to
 [GitHub Pages](https://exbussinescompany.github.io/experience-prototype/).
 The mobile Kotlin project lives separately in `astro-mobile`.
 
+## Explore the interactive circle
+
+[Open the circle and vote](https://exbussinescompany.github.io/experience-prototype/?screen=circle&demo=ready&stage=3&payment=active&lang=en).
+Tap a planet for a demo profile. Pick one or two activities, or skip the round.
+Two people have already answered. Changing your reply keeps the total at three.
+The poll stays in memory while switching tabs and languages. Reload to reset it.
+These choices apply to the following week and do not change the RSVP in Plan.
+
 ## Review the meeting cards
 
 [Open Plan with both meeting types](https://exbussinescompany.github.io/experience-prototype/?screen=plan&demo=ready&stage=3&sample=both&lang=en).

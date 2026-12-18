@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 291" fill="none" aria-hidden="true">
+<defs><linearGradient id="orb" x1="0%" y1="0%" x2="95%" y2="100%"><stop stop-color="#b6cefe" stop-opacity=".65"/><stop offset="1" stop-color="#7c9cd5" stop-opacity=".32"/></linearGradient></defs>
+<g stroke="url(#orb)" stroke-width="1.2"><ellipse cx="195" cy="145" rx="157" ry="99" transform="rotate(-16 195 145)"/><ellipse cx="195" cy="145" rx="149" ry="82" transform="rotate(32 195 145)" opacity=".58"/><circle cx="195" cy="145" r="115" stroke-dasharray="2 7" opacity=".6"/></g>
+<g fill="#e1c7a6"><circle cx="164" cy="53" r="3.3"/><circle cx="266" cy="228" r="3.3"/></g>
+<path d="M70 44l1.5 5.5L77 51l-5.5 1.5L70 58l-1.5-5.5L63 51l5.5-1.5zM328 215l1 4 4 1-4 1-1 4-1-4-4-1 4-1z" fill="#bdd8ff"/>
+</svg>

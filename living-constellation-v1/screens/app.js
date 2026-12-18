@@ -39,6 +39,7 @@ const state = {
   arrived: false,
   promptOpen: false,
   followupReady: initialDemo === 'returning',
+  poll: newPoll(),
   choices: {},
   submitted: initialDemo === 'returning'
 };
@@ -138,7 +139,7 @@ const translations = {
   "Strona główna": "Home",
   "Księżyc dziś i potwierdzony plan": "Today's moon and a confirmed plan",
   "Twój krąg": "Your circle",
-  "potwierdzeni uczestnicy": "confirmed participants",
+  "osoby i głosowanie": "people and activity poll",
   "miejsce, budżet i szczegóły": "venue, budget, and details",
   "Spotkanie": "Meeting",
   "telefon można odłożyć": "the phone can stay away",
@@ -713,37 +714,34 @@ function pulse() {
   </section>`;
 }
 
-function formingNodes() {
-  const count = state.formingStage === 1 ? 0 : state.formingStage === 2 ? 1 : 3;
-  return `<div class="forming-orbit" aria-label="Status tworzenia kręgu">
-    <i class="ring ring-a"></i><i class="ring ring-b"></i>
-    <div class="forming-node self">${avatar({ tone: 'you', name: 'Ty' })}<small>Ty</small></div>
-    ${people.map((p, index) => `<div class="forming-node slot-${index + 1} ${index < count ? 'revealed' : 'empty'}">${index < count ? avatar(p) + `<small>${p.name}</small>` : avatar(null) + '<small>Szukamy</small>'}</div>`).join('')}
-    ${[4,5].map(index => `<div class="forming-node slot-${index} empty">${avatar(null)}<small>Szukamy</small></div>`).join('')}
-  </div>`;
-}
-
 function communityNote() {
   // Demo-only early-community context, not a claim about a real audience count.
   if (state.demoScenario !== 'new' || state.formingStage === 3) return '';
-  return `<aside class="community-note"><h2>Społeczność dopiero rośnie</h2><p>Zbieramy pierwsze osoby w Warszawie. Dobór może potrwać dłużej, gdy niewiele osób pasuje do Twoich ustawień.</p><p>Zostań z nami — możesz zamknąć aplikację i wrócić później. W zakładce Krąg włącz powiadomienie o gotowym planie, zamiast sprawdzać codziennie.</p></aside>`;
+  return `<details class="community-note"><summary>Społeczność dopiero rośnie</summary><p>Zbieramy pierwsze osoby w Warszawie. Dobór może potrwać dłużej, gdy niewiele osób pasuje do Twoich ustawień.</p><p>Zostań z nami — możesz zamknąć aplikację i wrócić później. W zakładce Krąg włącz powiadomienie o gotowym planie, zamiast sprawdzać codziennie.</p></details>`;
 }
 
 function home() {
   const ready = state.formingStage === 3;
   const noCircle = state.formingStage === 0;
   const next = upcomingEvents().find(item => item.attending || item.timing === 'invite');
-  const nextStep = noCircle
-      ? { label: 'NAJBLIŻSZY KROK', title: 'Nowa runda w poniedziałek', copy: 'Do tego czasu codzienna podpowiedź pozostaje dostępna.', route: 'circle', action: 'Otwórz krąg' }
-      : { label: 'NAJBLIŻSZY KROK', title: 'Dobór działa w tle', copy: 'Damy znać, gdy pojawi się zmiana. Postęp i osoby znajdziesz w zakładce Krąg.', route: 'circle', action: 'Otwórz krąg' };
-  return `<section class="screen">
-    <div class="home-head"><span class="logo">experience°</span><button class="round-button notification" aria-label="Powiadomienia">✦</button></div>
-    ${ready || next ? `<div class="home-copy"><p class="eyebrow">DZISIAJ / WARSZAWA</p><h1 class="display">${copyFor('Twój dzień','Your day')}<strong>°</strong></h1></div>` : `<div class="home-copy"><p class="eyebrow">DZISIAJ / WARSZAWA</p><h1 class="display">Co możesz zrobić dziś.<br><strong>Bez czekania na krąg.</strong></h1><p class="lead">Zacznij od małego kroku z dzisiejszej podpowiedzi. Dobór ludzi nie blokuje reszty aplikacji.</p></div>`}
+  const t = copyFor;
+  return `<section class="screen day-screen">
+    <div class="home-head"><span class="logo">experience°</span><span>${t('Warszawa','Warsaw')}</span></div>
+    <h1 class="display">${next ? t('Twój dzień', 'Your day') : t('Na co masz ochotę?', 'What are you up for?')}</h1>
+    <button class="day-moon" data-route="lunar">
+      <span class="moon-body" aria-hidden="true"></span>
+      <span><small>KSIĘŻYC DZISIAJ · NÓW</small><b>Mały pierwszy krok</b></span>${meetingIcon('arrow')}
+    </button>
     ${next ? meetingCard(next,true) : ''}
-    <button class="moon-today-card" data-route="lunar"><span class="moon-disc" aria-hidden="true"><i></i></span><span><small>KSIĘŻYC DZISIAJ · NÓW</small><b>Mały pierwszy krok</b><em>Nie blokuje planów ani spotkań</em></span><i>›</i></button>
-    ${state.oneOff.published() ? '' : state.oneOff.entry()}
-    ${ready ? '' : `<div class="today-next-card"><span>${nextStep.label}</span><strong>${nextStep.title}</strong><p>${nextStep.copy}</p><button class="secondary" data-route="${nextStep.route}">${nextStep.action}</button></div>`}
     ${ready && state.timing === 'after' ? feedbackLink() : ''}
+    ${!next && !state.oneOff.published() ? state.oneOff.entry() : ''}
+    <button class="meet-empty day-circle" data-route="circle">
+      <b>${t('Twój krąg','Your circle')}</b>
+      ${ready ? (state.poll.saved ? t('Odpowiedź zapisana','Answer saved') : t('Wybierz aktywność na kolejny tydzień','Vote for next week’s activity'))
+        : noCircle ? t('Nowa runda w poniedziałek','Next round on Monday') : t('Szukamy osób w tle','Finding people in the background')}
+      ${meetingIcon('arrow')}
+    </button>
+    ${next && !state.oneOff.published() ? state.oneOff.entry() : ''}
     ${communityNote()}
   </section>${nav('home')}`;
 }
@@ -761,24 +759,30 @@ function lunar() {
 }
 
 function circle() {
-  const count = state.formingStage === 0 ? 0 : state.formingStage === 1 ? 1 : state.formingStage === 2 ? 2 : 4;
   const ready = state.formingStage === 3;
   if (state.formingStage === 0) return `<section class="screen pending-plan-screen">${topbar('experience°', false, '?')}<p class="eyebrow">KRĄG / RUNDA ZAKOŃCZONA</p><h1 class="display">Nie zebraliśmy<br><strong>grupy na ten tydzień.</strong></h1><p class="lead">To nie jest Twoja wina i nie musisz nic robić. W poniedziałek automatycznie zaczniemy nową rundę.</p><div class="no-circle-card"><span>NASTĘPNA RUNDA</span><h2>Poniedziałek · 09:00</h2><p>Zachowamy miasto, język i dostępność. Przed startem możesz zmienić wybór na kolejny tydzień.</p><button class="secondary" data-route="pulse">Zmień wybór</button></div>${communityNote()}<button class="secondary section-action" data-action="notify-ready">${state.readyNotification ? '✓ Powiadomienie włączone' : 'Powiadom mnie, gdy plan będzie gotowy'}</button></section>${nav('circle')}`;
   if (!ready) return `<section class="screen forming-screen circle-forming-screen">
-    ${topbar('experience°', false, '?')}
-    <p class="eyebrow">KRĄG / TEN TYDZIEŃ</p><h1 class="display">Szukamy ludzi<br><strong>w Twoim rytmie.</strong></h1><p class="lead">Możesz korzystać z całej aplikacji. Tutaj zobaczysz wyłącznie osoby, które naprawdę przyjęły zaproszenie.</p>
+    <p class="eyebrow">KRĄG / TEN TYDZIEŃ</p>
+    <h1 class="display">Szukamy ludzi<br><strong>w Twoim rytmie.</strong></h1>
     ${communityNote()}
-    ${formingNodes()}
-    <div class="forming-status"><div><span>${count} / 6</span><b>MINIMUM 4, ABY POWSTAŁ PLAN</b></div><i><b style="width:${count / 6 * 100}%"></b></i></div>
-    <div class="forming-actions"><button class="primary" data-action="notify-ready">${state.readyNotification ? '✓ Powiadomienie włączone' : 'Powiadom mnie, gdy plan będzie gotowy'}</button><button class="text-action" data-route="pulse">Zmień wybór na ten tydzień</button><p class="forming-wait-note">Nie musisz zostawać na tym ekranie. Dobór aktualizuje się w tle.</p><div class="prototype-simulation"><small>TYLKO PROTOTYP · ZOSTANIE USUNIĘTE</small><button class="secondary" data-action="simulate-forming">Symuluj kolejny etap</button></div></div>
+    ${circleSky(true)}
+    <div class="forming-actions">
+      <p>${copyFor('Plan powstanie, gdy potwierdzą 4 osoby. Możesz zamknąć aplikację.', 'We need 4 people for a plan. You can close the app.')}</p>
+      <button class="primary" data-action="notify-ready">${state.readyNotification ? '✓ Powiadomienie włączone' : 'Powiadom mnie, gdy plan będzie gotowy'}</button>
+      <button class="text-action" data-route="pulse">Zmień wybór na ten tydzień</button>
+      <div class="prototype-simulation"><small>TYLKO PROTOTYP · ZOSTANIE USUNIĘTE</small><button class="secondary" data-action="simulate-forming">Symuluj kolejny etap</button></div>
+    </div>
   </section>${nav('circle')}`;
-  return `<section class="screen">
-    ${topbar('experience°', false, 'i')}
-    <p class="eyebrow">TWÓJ KRĄG / CYKL 01</p><h1 class="display">Wspólny termin.<br><strong>Dobry rytm.</strong></h1><p class="lead">Widzisz osoby, które przyjęły to samo zaproszenie. Szczegóły doboru pozostają po stronie Experience.</p>
-    <div class="circle-hero"><span class="circle-status"><i></i> PLAN POTWIERDZONY</span><h2>Krąg 04</h2><p>Ty i trzy osoby potwierdziliście. Dwa miejsca nadal uzupełniamy.</p></div>
-    <div class="people">${people.map(p => `<button class="person" data-person="${p.id}">${avatar(p)}<span><strong>${p.name}${p.verified ? '<i class="trust-mark" title="Profil potwierdzony">✓</i>' : ''}</strong><small>${p.note}</small></span><b>potwierdzone</b></button>`).join('')}${[1,2].map(() => `<div class="person open-person">${avatar(null)}<span><strong>Wolne miejsce</strong><small>Szukamy osoby w tym samym rytmie</small></span><b>···</b></div>`).join('')}</div>
-    <div class="match-reason"><span>DLACZEGO WY?</span><p>Łączy Was spokojne wejście w rozmowę, potrzeba regularnego kontaktu i gotowość do nowych miejsc. Kosmiczna warstwa tylko podpowiada temat do refleksji.</p></div>
-    <button class="primary section-action" data-route="plan">Zobacz plan</button>
+  return `<section class="screen circle-screen">
+    <div class="circle-heading">
+      <div><h1>${copyFor('Twój krąg','Your circle')}</h1><p>${copyFor('Warszawa · 4 osoby','Warsaw · 4 people')}</p></div>
+      <button data-route="plan">${copyFor('Zobacz plan','View plan')} ${meetingIcon('arrow')}</button>
+    </div>
+    ${circleSky()}
+    ${activityPoll()}
+    <details class="why-circle"><summary>${copyFor('Dlaczego ten krąg?', 'Why this circle?')}</summary>
+      <p>${copyFor('Łączy Was wspólny termin, spokojne tempo rozmowy i chęć poznawania nowych miejsc.', 'You share a free evening, a relaxed pace of conversation and a taste for exploring new places.')}</p>
+    </details>
   </section>${nav('circle')}`;
 }
 
@@ -823,8 +827,11 @@ function oneoff() {
 
 function meeting() {
   const low = state.attendance < 3;
+  const seats = [selfMember(), ...people];
+  // The six-person demo only knows four names. Keep the extra arrivals anonymous.
+  while (seats.length < state.attendance) seats.push(null);
   const attendanceText = state.attendance === 1 ? 'Na miejscu jesteś tylko Ty.' : state.attendance === 2 ? 'Na miejscu są dwie osoby.' : state.attendance === 3 ? 'Spotkanie może odbyć się w mniejszym składzie.' : 'Krąg jest gotowy, ale nikt nie musi zostawać.';
-  return `<section class="screen"><div class="meeting-head"><div class="meeting-head-top"><span class="live-badge"><i></i> JESTEŚ NA MIEJSCU</span><button class="round-button" data-safety-context="meeting" aria-label="Centrum bezpieczeństwa">!</button></div><h1>Teraz po prostu<br>bądźcie razem.</h1><p>Experience nie prowadzi spotkania i nie wymaga patrzenia w telefon.</p></div><div class="arrival ${low ? 'arrival-low' : ''}"><div class="arrival-top"><span>OBECNOŚĆ</span><b>${state.attendance} / 6</b></div><div class="arrival-dots">${[1,2,3,4,5,6].map(n => `<i class="${n <= state.attendance ? 'here' : ''}"></i>`).join('')}</div><p>${attendanceText}</p></div>${low ? `<div class="attendance-warning"><span>i</span><p><b>Nie musisz czekać ani zostawać.</b><br>Możesz bezpiecznie wyjść, zgłosić problem albo zdecydować razem, czy chcecie zostać.</p></div>` : ''}<div class="support-card"><span class="host-step">OPCJONALNIE</span><h2>Gdy rozmowa na chwilę stanie.</h2><p>Możesz pokazać grupie jedno lekkie pytanie. Bez rund, timerów i obowiązkowej kolejności.</p><button data-action="conversation">${state.promptOpen ? 'Ukryj pytanie' : 'Pokaż jedno pytanie'}</button></div>${state.promptOpen ? `<div class="conversation-card"><span>PYTANIE NA START</span><h3>Co ostatnio pozytywnie Cię zaskoczyło?</h3><p>Każdy może odpowiedzieć albo powiedzieć „pass”.</p></div>` : ''}<div class="meeting-tools"><button class="secondary" data-route="details">Szczegóły miejsca</button><button class="secondary" data-safety-context="meeting">Pomoc i bezpieczeństwo</button></div><button class="primary meeting-finish" data-action="finish">Zakończ spotkanie</button><p class="meeting-note">Dopiero jutro, już prywatnie, zdecydujesz o kontaktach i przyszłości kręgu.</p></section>`;
+  return `<section class="screen"><div class="meeting-head"><div class="meeting-head-top"><span class="live-badge"><i></i> JESTEŚ NA MIEJSCU</span><button class="round-button" data-safety-context="meeting" aria-label="Centrum bezpieczeństwa">!</button></div><h1>Teraz po prostu<br>bądźcie razem.</h1><p>Experience nie prowadzi spotkania i nie wymaga patrzenia w telefon.</p></div><div class="arrival ${low ? 'arrival-low' : ''}"><div class="arrival-top"><span>OBECNOŚĆ</span><b>${state.attendance} / ${seats.length}</b></div><div class="arrival-planets" aria-hidden="true">${seats.map((p,i) => `<span class="${i < state.attendance ? 'here' : ''}">${p ? planet(p) : '<i>✦</i>'}</span>`).join('')}</div><p>${attendanceText}</p></div>${low ? `<div class="attendance-warning"><span>i</span><p><b>Nie musisz czekać ani zostawać.</b><br>Możesz bezpiecznie wyjść, zgłosić problem albo zdecydować razem, czy chcecie zostać.</p></div>` : ''}<div class="support-card"><span class="host-step">OPCJONALNIE</span><h2>Gdy rozmowa na chwilę stanie.</h2><p>Możesz pokazać grupie jedno lekkie pytanie. Bez rund, timerów i obowiązkowej kolejności.</p><button data-action="conversation">${state.promptOpen ? 'Ukryj pytanie' : 'Pokaż jedno pytanie'}</button></div>${state.promptOpen ? `<div class="conversation-card"><span>PYTANIE NA START</span><h3>Co ostatnio pozytywnie Cię zaskoczyło?</h3><p>Każdy może odpowiedzieć albo powiedzieć „pass”.</p></div>` : ''}<div class="meeting-tools"><button class="secondary" data-route="details">Szczegóły miejsca</button><button class="secondary" data-safety-context="meeting">Pomoc i bezpieczeństwo</button></div><button class="primary meeting-finish" data-action="finish">Zakończ spotkanie</button><p class="meeting-note">Dopiero jutro, już prywatnie, zdecydujesz o kontaktach i przyszłości kręgu.</p></section>`;
 }
 
 function afterResult() {
@@ -834,7 +841,7 @@ function afterResult() {
   const cards = state.followupResult === 'multiple'
     ? [[people[0], 'koleżeński'], [people[1], 'romantyczny']]
     : [[people[0], 'koleżeński']];
-  return `<div class="mutual-list">${cards.map(([person,kind]) => `<div class="result-card">${avatar(person)}<h2>Ty i ${person.name}</h2><p>Wzajemny kontakt ${kind}. Numer telefonu pozostaje prywatny.</p><button data-chat="${person.id}">Otwórz czat w Experience</button></div>`).join('')}</div><div class="circle-result"><span>PRZYSZŁOŚĆ KRĘGU</span><p>${circleText} Decyzję poznamy dopiero po zebraniu prywatnych głosów.</p></div>`;
+  return `<div class="mutual-list">${cards.map(([person,kind]) => `<div class="result-card"><div class="mutual-stars">${planet(selfMember())}<i>✦</i>${planet(person)}</div><h2>Ty i ${person.name}</h2><p>Wzajemny kontakt ${kind}. Numer telefonu pozostaje prywatny.</p><button data-chat="${person.id}">Otwórz czat w Experience</button></div>`).join('')}</div><div class="circle-result"><span>PRZYSZŁOŚĆ KRĘGU</span><p>${circleText} Decyzję poznamy dopiero po zebraniu prywatnych głosów.</p></div>`;
 }
 
 function continuationDecision() {
@@ -873,10 +880,10 @@ function account() {
   const history = state.accountEmpty ? (state.oneOff.historyCount() ? '' : `<div class="empty-history"><span>◎</span><h3>Tu pojawią się Twoje spotkania</h3><p>Historia jest teraz pusta. Nie pokazujemy przykładowych ludzi ani wydarzeń jako prawdziwych danych.</p></div>`) : `<button class="history-card" data-route="history"><span class="history-date"><b>05</b>WRZ</span><span class="history-copy"><b>Krąg 03 · Kawiarnia Relaks</b><small>Mokotów · 5 osób · zakończone</small></span><i>›</i></button><button class="history-card" data-route="history"><span class="history-date"><b>29</b>SIE</span><span class="history-copy"><b>Krąg 02 · Bar Studio</b><small>Śródmieście · 4 osoby · zakończone</small></span><i>›</i></button>`;
   return `<section class="screen account-screen">
     <div class="home-head"><span class="logo">experience°</span><button class="round-button" data-action="settings" aria-label="Ustawienia">⚙</button></div>
-    <div class="account-hero">${avatar({ tone: 'you', name: 'Aleks' }, 'account-avatar')}<div><p class="eyebrow">TWÓJ PROFIL</p><h1>Aleks</h1><span>Warszawa · ${state.meetingLanguage === 'en' ? 'English' : 'Polski'}</span></div></div>
+    <div class="account-hero">${planet({ tone:'you', name:'Aleks' })}<div><p class="eyebrow">TWÓJ PROFIL</p><h1>Aleks</h1><span>Warszawa · ${state.meetingLanguage === 'en' ? 'English' : 'Polski'}</span></div></div>
     <button class="account-summary" data-route="membership"><div><small>PREMIUM</small><b>${paymentLabels[state.paymentState]}</b></div><span>59 PLN / miesiąc</span></button>
     <div class="account-section"><div class="section-heading"><div><p class="eyebrow">TWOJE USTAWIENIA</p><h2>Dobór i dostępność</h2></div><button data-route="profile">Edytuj</button></div><div class="profile-facts"><span><b>Miasto</b>Warszawa</span><span><b>Język</b>${state.meetingLanguage === 'en' ? 'English' : 'Polski'}</span><span><b>Terminy</b>Pon–czw + weekend</span></div></div>
-    <div class="account-section"><div class="section-heading"><div><p class="eyebrow">HISTORIA</p><h2>Poprzednie spotkania</h2></div><span>${(state.accountEmpty ? 0 : 2) + state.oneOff.historyCount()}</span></div>${history}${state.oneOff.history()}</div>
+    <div class="account-section"><div class="section-heading"><div><p class="eyebrow">HISTORIA</p><h2>Poprzednie spotkania</h2></div><span>${(state.accountEmpty ? 0 : 2) + state.oneOff.historyCount()}</span></div><div class="history-stars">${history}${state.oneOff.history()}</div></div>
     <div class="account-section compact-section"><button class="settings-row" data-action="contacts"><span><b>Wzajemne kontakty</b><small>${state.accountEmpty ? 'Jeszcze nikogo' : '2 osoby'}</small></span><i>›</i></button><button class="settings-row" data-action="privacy"><span><b>Prywatność i weryfikacja</b><small>Weryfikacja opcjonalna</small></span><i>›</i></button><button class="settings-row" data-safety-context="account"><span><b>Bezpieczeństwo</b><small>Zgłoszenia, blokady i pomoc</small></span><i>›</i></button></div>
   </section>${nav('account')}`;
 }
@@ -912,6 +919,7 @@ function applyDemoScenario(scenario) {
   state.attending = true;
   state.late = false;
   state.promptOpen = false;
+  state.poll = newPoll();
   state.choices = {};
   state.circleVote = '';
   state.circleDecision = 'pending';
@@ -946,6 +954,7 @@ function render() {
   if (!screens[state.route]) state.route = 'welcome';
   guide.innerHTML = guideMarkup;
   app.innerHTML = screens[state.route]() + demoControls() + languageControl();
+  app.querySelector('.screen').classList.add('night-sky');
   translateDom(app);
   translateDom(guide);
   document.querySelectorAll('.flow-nav button').forEach(button => button.classList.toggle('active', button.dataset.route === state.route));
@@ -983,10 +992,22 @@ function notify(message) {
 
 document.addEventListener('change', event => state.oneOff.handleChange(event));
 document.addEventListener('click', event => {
+  const member = event.target.closest('[data-member]');
+  if (member) return showMember(member.dataset.member);
+  const activity = event.target.closest('[data-activity]');
+  if (activity) return toggleActivity(activity);
+  const pollButton = event.target.closest('[data-poll]');
+  if (pollButton) return answerPoll(pollButton.dataset.poll);
   if (state.oneOff.handleClick(event)) return;
   const route = event.target.closest('[data-route]')?.dataset.route;
   if (handleMeetingDemo(event)) return;
   if (route) {
+    // Desktop shortcuts preview a specific scene. Bottom tabs keep the current state.
+    if (guide.contains(event.target) && ['forming','circle'].includes(route)) {
+      state.formingStage = route === 'forming' ? 1 : 3;
+      state.demoScenario = route === 'forming' ? 'new' : 'ready';
+      state.demoOpen = false;
+    }
     if (route === 'details' || route === 'oneoff') state.detailBack = state.route === 'home' ? 'home' : 'plan';
     state.oneOff.exitHistory();
     go(route);
@@ -1004,7 +1025,7 @@ document.addEventListener('click', event => {
   const circleDecision = event.target.closest('[data-decision]')?.dataset.decision;
   if (circleDecision) { state.demoScenario = 'returning'; state.accountEmpty = false; state.followupResult = 'none'; state.followupReady = true; state.submitted = true; state.circleVote = circleDecision === 'rematch' ? 'rematch' : circleDecision === 'pending' ? '' : 'continue'; state.circleDecision = circleDecision; state.demoOpen = false; go('after'); return; }
   const matching = event.target.closest('[data-matching]')?.dataset.matching;
-  if (matching !== undefined) { state.formingStage = Number(matching); state.circleDecision = 'pending'; state.demoOpen = false; go('circle'); return; }
+  if (matching !== undefined) { state.poll = newPoll(); state.formingStage = Number(matching); state.circleDecision = 'pending'; state.demoOpen = false; go('circle'); return; }
 
   if (event.target.closest('[data-back]')) {
     if (state.route === 'profile' && state.profileStep > 1) { state.profileStep -= 1; render(); return; }
@@ -1035,7 +1056,13 @@ document.addEventListener('click', event => {
   if (action === 'profile-next') { state.profileStep += 1; render(); }
   if (action === 'continue-membership') { if (state.adultConfirmed) go('membership'); }
   if (action === 'notify-ready') { state.readyNotification = true; render(); }
-  if (action === 'simulate-forming') { state.formingStage = state.formingStage < 3 ? state.formingStage + 1 : 1; render(); }
+  if (action === 'simulate-forming') {
+    state.formingStage += 1;
+    if (state.formingStage === 3) {
+      state.demoScenario = 'ready';
+      go('circle');
+    } else render();
+  }
   if (action === 'how') notify('Najpierw poznajemy Twój rytm, potem zapraszamy osoby na ten sam cotygodniowy termin.');
   if (action === 'activate-premium') { state.paymentState = 'processing'; render(); }
   if (action === 'payment-action') {
@@ -1060,7 +1087,7 @@ document.addEventListener('click', event => {
   if (action === 'conversation') { state.promptOpen = !state.promptOpen; render(); }
   if (action === 'finish') { state.timing = 'after'; go('after'); }
   if (action === 'open-followup') { state.followupReady = true; render(); }
-  if (action === 'start-rematch') { state.circleDecision = 'pending'; state.formingStage = 1; state.readyNotification = false; go('circle'); return; }
+  if (action === 'start-rematch') { state.poll = newPoll(); state.circleDecision = 'pending'; state.formingStage = 1; state.readyNotification = false; go('circle'); return; }
   if (action === 'submit-choices') {
     if (!state.circleVote) { notify('Wybierz, czy chcesz kontynuować z tym kręgiem.'); return; }
     state.submitted = true; render();
@@ -1078,8 +1105,6 @@ document.addEventListener('click', event => {
   if (adult) { state.adultConfirmed = adult.checked; render(); return; }
   const choice = event.target.closest('[data-choice]')?.dataset.choice;
   if (choice) { const [person, value] = choice.split(':'); state.choices[person] = value; render(); }
-  const person = event.target.closest('[data-person]')?.dataset.person;
-  if (person) { const found = people.find(p => p.id === person); if (found) notify(`${found.name} · ${found.note}${found.verified ? ' · profil potwierdzony' : ''}`); }
   const multi = event.target.closest('[data-multi]');
   if (multi) {
     const group = multi.parentElement;
