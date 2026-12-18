@@ -82,7 +82,7 @@ const server = http.createServer((req, res) => {
     await tab('home').click();
     assert.match(await page.locator('.oneoff-entry').textContent(),/Finding people/);
     await tab('plan').click();
-    assert.match(await page.locator('.plan-circle-label').textContent(),/REGULAR CIRCLE/);
+    assert.match(await page.locator('[data-event="circle"]').textContent(),/Regular circle/);
     await page.locator('.oneoff-entry [data-route="oneoff"]').click();
     assert.match(await page.locator('.oneoff-screen > .oneoff-ui').textContent(),/Kraków/);
     await page.reload();
@@ -99,6 +99,8 @@ const server = http.createServer((req, res) => {
     await layout('confirmed');
     await button('meeting-details').click();
     await button('close').click();
+    assert.equal(await button('arrival').count(),0);
+    await simulate('sim-soon');
     await button('arrival').click();
     assert.equal(await button('arrival').isDisabled(),true);
     await simulate('sim-finish');
@@ -161,6 +163,47 @@ const server = http.createServer((req, res) => {
       await simulate('sim-ready');
       await layout(`${width}/${lang}/${format}/confirmed`);
       if (width===320 && lang==='en' && format==='walk') await page.screenshot({path:'/private/tmp/experience-unified-320.png'});
+    }
+    // Both published modes in the same Plan, nearest first. Keep other requests intact.
+    for (const width of [320,390,430]) for (const lang of ['en','pl']) {
+      await page.setViewportSize({width,height:844});
+      await page.goto(root+`?screen=plan&demo=ready&stage=3&sample=both&lang=${lang}`);
+      await page.waitForSelector('[data-event="circle"]');
+      await layout('two meetings');
+      assert.deepEqual(await page.locator('[data-event]').evaluateAll(nodes => nodes.map(n=>n.dataset.event)),['oneoff','circle']);
+      await tab('home').click();
+      await page.locator('[data-event="oneoff"]').click();
+      assert.match(await page.locator('.meet-place').innerText(),/Hala Koszyki/);
+      await page.locator('.meet-head [data-route="home"]').click();
+      await tab('plan').click();
+      await page.locator('[data-event="circle"]').click();
+      assert.match(await page.locator('.meet-place').innerText(),/Food Town/);
+      const demo = async value => {
+        await page.locator('[data-action="toggle-demo"]').click();
+        await page.locator(`[data-meet-demo][data-value="${value}"]`).click();
+      };
+      await demo('changed');
+      await layout('relocated');
+      assert.match(decodeURIComponent(await page.locator('.meet-map').getAttribute('href')),/Browary/);
+      await page.locator('[data-safety-context="details"]').click();
+      await page.locator('[data-back]').click();
+      await page.locator('.meet-change').waitFor();
+      await demo('review');
+      assert.equal(await page.locator('.meet-map,.meet-point').count(),0);
+      assert.doesNotMatch(await page.locator('.meet-view').innerText(),/Food Town|Browary/);
+      await demo('normal');
+      await demo('invite');
+      await page.locator('[data-action="confirm-rsvp"]').click();
+      await page.locator('.meet-rsvp summary').click();
+      await page.locator('[data-action="cancel"]').click();
+      assert.equal(await page.locator('.meet-initial').count(),3);
+      await page.locator('[data-action="confirm-rsvp"]').click();
+      await demo('today');
+      await page.locator('.meet-map.priority').waitFor();
+      await demo('soon');
+      await page.locator('[data-action="arrival"]').click();
+      await page.locator('[data-action="finish"]').click();
+      assert.equal(new URL(page.url()).searchParams.get('screen'),'after');
     }
     await page.goto(root+'one-off/?lang=en');
     await page.waitForSelector('.oneoff-screen');

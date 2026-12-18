@@ -32,7 +32,17 @@ function review(){return `${stageHeader(3)}${title(t('reviewTitle'),t('reviewInt
 function searching(){return `${title(t('searchTitle'),t('searchIntro'),t('oneoff'))}<p class="result-date">${meetingDate()}</p>${orbit()}${chips()}<ol class="progress-list"><li class="done"><span class="node">${icon('check',true)}</span><div><strong>${t('yourConditions')}</strong></div></li><li class="current"><span class="node">2</span><div><strong>${t('peopleNext')}</strong><small>${t('searchSub')}</small></div></li><li><span class="node">3</span><div><strong>${t('placeNext')}</strong><small>${t('placeNextSub')}</small></div></li></ol>${deadlineBlock()}<div class="actions">${button(t('edit'),'edit-search','secondary')}${button(t('cancelSearch'),'cancel-search','text-button')}</div><p class="micro" style="text-align:center;margin-top:14px">${t('stayCircle')}</p>`}
 function invitation(){return `${title(t('inviteTitle'),t('inviteIntro'),t('inviteTag'))}<p class="result-date">${meetingDate()}</p>${chips()}<div class="group-count">${icon('people')}<div><strong>3 / 4</strong><small>${t('responses')}</small></div></div><h2>${t('whyTitle')}</h2><div class="plain-list">${['why1','why2','why3'].map(k=>`<div>${icon('check',true)}<span>${t(k)}</span></div>`).join('')}</div><p class="micro">${t('whyNote')}</p>${notice(t('venuePending'))}<div class="deadline"><small>${t('answerBy')}</small><strong>${t(state.activeDate===1?'answerTime':'answerTimeLater')}</strong><small>${t('localTime')}</small></div><p class="micro">${t('shortWindow')}</p><div class="actions">${button(t('confirm'),'attend')}${button(t('decline'),'decline','text-button')}</div>`}
 function booking(){return `${statusIcon(state.format==='walk'?'pin':'dinner')}${title(t('bookingTitle'),t(state.format==='walk'?'bookingWalk':'bookingIntro'),t('oneoff'))}<p class="result-date">${meetingDate()}</p><div class="group-count">${icon('people')}<div><strong>${t('bookingCount')}</strong><small>${t('bookingCountSub')}</small></div></div>${notice(t(state.format==='walk'?'bookingWalkNotice':'bookingNotice'))}${deadlineBlock()}<div class="actions">${button(t('cancelAttendance'),'cancel-attendance','secondary')}</div>`}
-function confirmed(){return `${title(t(state.activeDate===1?'readyTitle':'readyTitleLater'),t('readyIntro'),`${icon('check',true)} ${t('readyTag')}`)}<div class="venue"><div class="venue-top">${icon(state.format)}${t(state.format)}</div><h2>${t(state.format==='dinner'?'sampleVenue':state.format==='coffee'?'sampleCafe':'samplePark')}</h2><p>${t(state.city)} · ${t('sampleAddress')}</p><div class="venue-details"><div>${icon('calendar')}${meetingDate()}</div><div>${icon('people')}${t('peopleReady')} · ${t(state.conversation)}</div><div>${icon('wallet')}${budgetLabel()}</div><div>${icon('check')}${t(state.format==='walk'?'walkReady':'reserved')}</div></div></div><p class="micro" style="margin-top:12px">${t('sampleWarning')}</p>${notice(t('afterNote'))}<div class="actions">${button(t('venueDetails'),'meeting-details')}${button(t('cancelAttendance'),'cancel-attendance','text-button')}</div>`}
+function published() {
+  if (state.flow !== 'confirmed' || viewedHistory !== null) return null;
+  return {
+    kind:'oneoff', title:t(state.format), day:state.soon ? 0 : state.activeDate,
+    time:state.time, timing:state.soon ? 'soon' : 'upcoming',
+    cost:budgetLabel(), language:state.conversation === 'english' ? 'en' : 'pl',
+    place:venueFor(state.city,state.format,false), venue:'normal',
+    members:[{name:'Alex',tone:'blue'},{name:'Sam',tone:'sand'},{name:'Robin',tone:'rose'}],
+    attending:true, arrived:state.arrived, late:state.late,
+  };
+}
 function failed(expired=false){const alt=state.activeDate===1&&state.dates.includes(2);return `${statusIcon('moon','empty')}${title(t(expired?'expiredTitle':state.failedReason==='venue'?'failedVenueTitle':'failedTitle'),t(expired?'expiredIntro':state.failedReason==='venue'?'failedVenueIntro':'failedIntro'),t('oneoff'))}<div class="deadline"><small>${t('closedDate')}</small><strong>${meetingDate()}</strong></div>${chips()}${alt?`<div class="section"><h2>${t('alternateTitle')}</h2><p class="intro">${t('alternateBody')}</p></div>`:notice(t('noAlternate'))}<div class="actions">${alt?button(t('alternate'),'alternate'):''}${button(t('newSearch'),'begin',alt?'secondary':'primary')}${button(t('returnHome'),'home','text-button')}</div>`}
 function ended(cancelled){return `${statusIcon('check')}${title(t(cancelled?'cancelledTitle':'stoppedTitle'),t(cancelled?'cancelledIntro':'stoppedIntro'),t('oneoff'))}${notice(t('cancelledNote'))}<div class="actions">${button(t('newSearch'),'begin')}${button(t('returnHome'),'home','secondary')}</div>`}
 
@@ -40,7 +50,7 @@ const say = (pl,en) => host.language() === 'pl' ? pl : en;
 const terminal = ['failed','expired','stopped','cancelled','completed'];
 const statuses = ['searching','invitation','booking','confirmed',...terminal];
 const screens = ['when','details','review',...statuses];
-const storageKey = 'experience.unified.oneoff.v1';
+const storageKey = host.sample ? 'experience.unified.sample.v1' : 'experience.unified.oneoff.v1';
 let historyRecords = [];
 let viewedHistory = null;
 const allowed = {
@@ -53,19 +63,26 @@ function restore(saved) {
   for (const [key,values] of Object.entries(allowed)) if (values.includes(saved[key])) record[key] = saved[key];
   if (Array.isArray(saved.dates)) record.dates = [1,2].filter(d => saved.dates.includes(d));
   if ([1,2].includes(saved.activeDate)) record.activeDate = saved.activeDate;
-  for (const key of ['arrived','late','followupReady','feedbackSaved']) record[key] = saved[key] === true;
+  for (const key of ['arrived','late','soon','followupReady','feedbackSaved']) record[key] = saved[key] === true;
   record.contacts = ['Alex','Sam','Robin'].filter(name => Array.isArray(saved.contacts) && saved.contacts.includes(name));
   if (Number.isSafeInteger(saved.recordId) && saved.recordId > 0) record.recordId = saved.recordId;
   return record;
 }
 // Restore only enumerated demo values, never arbitrary HTML from storage.
+let restored = false;
 try {
   const saved = JSON.parse(sessionStorage.getItem(storageKey));
+  restored = Boolean(saved);
   if (saved) {
     state = restore(saved);
     if (Array.isArray(saved.historyRecords)) historyRecords = saved.historyRecords.filter(record => record && record.flow === 'completed').slice(-20).map(restore);
   }
 } catch { /* Storage can be unavailable in private browsing. */ }
+// A direct demo link can populate an unused request without replacing an ongoing search.
+if (host.sample && !restored) {
+  Object.assign(state,{format:'coffee', time:'18:00', screen:'confirmed', flow:'confirmed'});
+  persist();
+}
 function persist() {
   if (state.flow === 'completed' && state.recordId) {
     const index = historyRecords.findIndex(record => record.recordId === state.recordId);
@@ -99,7 +116,10 @@ function statusLabel() {
 }
 function entry() {
   const active = state.flow !== 'home';
-  return '<div class="today-next-card oneoff-entry"><span>'+say('JEDNORAZOWE SPOTKANIE','ONE-OFF MEETING')+'</span><strong>'+ (active ? statusLabel() : say('Kolacja jutro?','Dinner tomorrow?')) +'</strong><p>'+ (active ? t(state.format)+' · '+meetingDate()+' · '+t(state.city) : say('Wybierz kolację, kawę lub spacer. Dobierzemy ludzi do tego planu — niezależnie od stałego kręgu.','Choose dinner, coffee or a walk. We’ll look for compatible people for that plan, independently of your regular circle.'))+'</p><button class="secondary" data-route="oneoff">'+say(active?'Otwórz jednorazowe spotkanie':'Chcę się spotkać',active?'Open one-off meeting':'I want to meet people')+'</button><small>'+say('Bez zmiany Twojego stałego kręgu. Termin nie jest gwarantowany.','Your regular circle stays unchanged. A meeting is not guaranteed.')+'</small></div>';
+  return `<div class="oneoff-entry"><button class="meet-empty" data-route="oneoff">
+    <b>${active ? statusLabel() : say('Chcę się spotkać','I want to meet people')}</b>
+    ${active ? t(state.format)+' · '+meetingDate()+' · '+t(state.city) : say('Jednorazowo · kolacja, kawa lub spacer','One-off · dinner, coffee or a walk')}
+    ${meetingIcon('arrow')}</button></div>`;
 }
 function history() {
   return historyRecords.map((record,index) => '<button class="history-card" data-oo-history="'+index+'"><span class="history-date">'+icon(record.format)+'</span><span class="history-copy"><b>'+say('Jednorazowe · ','One-off · ')+t(record.format)+'</b><small>'+dateLabel(record.activeDate)+' · '+record.time+' · '+t(record.city)+'</small></span><i>›</i></button>').join('');
@@ -116,6 +136,7 @@ function simulation() {
     ['sim-fail',say('Za mało osób','Not enough people'),s==='searching'],
     ['sim-venue',say('Brak miejsca','No venue'),s==='booking'],
     ['sim-expire',say('Czas odpowiedzi minął','Response expired'),s==='invitation'],
+    ['sim-soon',say('30 minut do spotkania','30 minutes left'),s==='confirmed'&&!state.soon],
     ['sim-finish',say('Spotkanie zakończone','Meeting finished'),s==='confirmed'],
     ['sim-followup',say('Następny dzień','Next day'),s==='completed'&&!state.followupReady],
     ['reset',say('Zresetuj tylko ten scenariusz','Reset only this scenario'),true]
@@ -130,9 +151,8 @@ function content() {
     state = current;
     return html;
   }
-  const views = {when:whenScreen,details,review,searching,invitation,booking,confirmed,failed,expired:()=>failed(true),stopped:()=>ended(false),cancelled:()=>ended(true),completed};
+  const views = {when:whenScreen,details,review,searching,invitation,booking,confirmed:()=>'',failed,expired:()=>failed(true),stopped:()=>ended(false),cancelled:()=>ended(true),completed};
   let html = (views[state.screen]||whenScreen)();
-  if (state.screen==='confirmed') html += '<div class="actions">'+button(say(state.arrived?'Obecność zaznaczona':'Jestem na miejscu',state.arrived?'Arrival recorded':'I’m here'),'arrival','secondary',state.arrived)+button(say(state.late?'Spóźnienie zapisane':'Spóźnię się',state.late?'Delay recorded':'I’m running late'),'late','text-button',state.late)+'</div>';
   if (state.screen==='completed') html += '<div class="actions">'+button(t('newSearch'),'begin','secondary')+'</div>';
   return html + simulation() + '<dialog id="oneoff-dialog" class="oneoff-ui" aria-labelledby="oneoff-dialog-title"><div id="oneoff-dialog-content"></div></dialog>';
 }
@@ -159,7 +179,7 @@ function handleClick(e) {
     case'back':if(state.screen==='when')host.navigate('plan');else go(state.screen==='details'?'when':'details');break;
     case'details':if(state.dates.length)go('details');break;
     case'review':go('review');break;
-    case'search':state.recordId=undefined;state.activeDate=Math.min(...state.dates);state.arrived=false;state.late=false;state.followupReady=false;state.feedbackSaved=false;state.contacts=[];go('searching');break;
+    case'search':state.recordId=undefined;state.activeDate=Math.min(...state.dates);state.soon=false;state.arrived=false;state.late=false;state.followupReady=false;state.feedbackSaved=false;state.contacts=[];go('searching');break;
     case'edit-search':modal('modalEdit','modalEditBody','do-edit','yesEdit');break;
     case'do-edit':closeModal();state.flow='home';go('when');break;
     case'cancel-search':modal('modalCancelSearch','modalCancelSearchBody','do-stop','yesCancel');break;
@@ -176,6 +196,7 @@ function handleClick(e) {
     case'save-feedback':state.feedbackSaved=true;refresh();break;
     case'sim-invite':go('invitation');break;
     case'sim-ready':go('confirmed');break;
+    case'sim-soon':state.soon=true;refresh();break;
     case'sim-fail':state.failedReason='people';go('failed');break;
     case'sim-venue':state.failedReason='venue';go('failed');break;
     case'sim-expire':go('expired');break;
@@ -185,6 +206,6 @@ function handleClick(e) {
   }
   return true;
 }
-return {content,entry,history,handleClick,handleChange,historyCount:()=>historyRecords.length,exitHistory:()=>{viewedHistory=null;}};
+return {published,content,entry,history,handleClick,handleChange,historyCount:()=>historyRecords.length,exitHistory:()=>{viewedHistory=null;}};
   }
 };

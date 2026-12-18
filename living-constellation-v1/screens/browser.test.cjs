@@ -126,9 +126,10 @@ function urlFor(screen, overrides = {}) {
     assert.equal(await page.locator('[data-action="continue-membership"]').isDisabled(), false);
 
     await page.goto(urlFor('plan', { stage: '3', lang: 'en', meetingLang: 'en' }));
-    assert.match(await page.locator('.detail-list').innerText(), /ENGLISH/);
+    await page.locator('[data-event="circle"]').click();
+    assert.match(await page.locator('.meet-view').innerText(), /English/);
     await page.reload();
-    assert.match(await page.locator('.detail-list').innerText(), /ENGLISH/);
+    assert.match(await page.locator('.meet-view').innerText(), /English/);
 
     await page.goto(urlFor('after', { demo: 'returning', stage: '3', result: 'none', decision: 'core', lang: 'en' }));
     assert.match(await page.locator('.continuation-screen h1').innerText(), /The circle core/);

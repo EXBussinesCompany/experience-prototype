@@ -4,6 +4,14 @@ One interactive app, published from this repository to
 [GitHub Pages](https://exbussinescompany.github.io/experience-prototype/).
 The mobile Kotlin project lives separately in `astro-mobile`.
 
+## Review the meeting cards
+
+[Open Plan with both meeting types](https://exbussinescompany.github.io/experience-prototype/?screen=plan&demo=ready&stage=3&sample=both&lang=en).
+This sample has its own one-off session so it leaves an existing search untouched.
+Tap a card for meeting details or open Today for the nearest meeting. In Demo,
+use Circle meeting and Circle venue to change the time, venue or RSVP state.
+The one-off screen has separate simulation controls for arrival and follow-up.
+
 ## Try both meeting modes
 
 - Start on Today and choose **I want to meet people** / **Chcę się spotkać**.
@@ -22,7 +30,8 @@ screen; they no longer open a separate prototype.
 
 ## Limits
 
-All people, venues, confirmations and dates are fictional. The one-off scenario
+People, confirmations and dates are fictional. Some locations are real examples.
+Google Maps opens an external search. No reservation is made. The one-off scenario
 uses 13 September 2026 as its demo clock. It sends no requests, notifications,
 payments or bookings. Simulation controls are not production UI. This integration
 does not revise the existing regular-circle demo's matching/voting policies.
