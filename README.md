@@ -4,6 +4,18 @@ One interactive app, published from this repository to
 [GitHub Pages](https://exbussinescompany.github.io/experience-prototype/).
 The mobile Kotlin project lives separately in `astro-mobile`.
 
+## Find your other half
+
+[Open the paper-bird flow](https://exbussinescompany.github.io/experience-prototype/?screen=pair&lang=en)
+or use Today or Profile. Send the sample birth card, open the letter, and simulate
+review of both profiles. Try an unknown birth time, decline a suggestion, or
+mark a meeting as successful. The reset arrow restarts just this demo.
+
+All matches, scores, profile reviews and meeting suggestions are fictional.
+Birth card edits stay in memory only. The demo clock is 13 September 2026.
+There are no photo uploads, real compatibility calculations, messages or bookings.
+Opening the map launches Google Maps with the public venue name only.
+
 ## Explore the interactive circle
 
 [Open the circle and vote](https://exbussinescompany.github.io/experience-prototype/?screen=circle&demo=ready&stage=3&payment=active&lang=en).

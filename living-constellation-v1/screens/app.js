@@ -40,6 +40,7 @@ const state = {
   promptOpen: false,
   followupReady: initialDemo === 'returning',
   poll: newPoll(),
+  pair: createPairDemo(),
   choices: {},
   submitted: initialDemo === 'returning'
 };
@@ -139,6 +140,8 @@ const translations = {
   "Strona główna": "Home",
   "Księżyc dziś i potwierdzony plan": "Today's moon and a confirmed plan",
   "Twój krąg": "Your circle",
+  "Znajdź swoją drugą połówkę": "Find your other half",
+  "papierowy ptak · 18+": "paper bird · 18+",
   "osoby i głosowanie": "people and activity poll",
   "miejsce, budżet i szczegóły": "venue, budget, and details",
   "Spotkanie": "Meeting",
@@ -742,6 +745,7 @@ function home() {
       ${meetingIcon('arrow')}
     </button>
     ${next && !state.oneOff.published() ? state.oneOff.entry() : ''}
+    ${state.pair.entry()}
     ${communityNote()}
   </section>${nav('home')}`;
 }
@@ -881,6 +885,7 @@ function account() {
   return `<section class="screen account-screen">
     <div class="home-head"><span class="logo">experience°</span><button class="round-button" data-action="settings" aria-label="Ustawienia">⚙</button></div>
     <div class="account-hero">${planet({ tone:'you', name:'Aleks' })}<div><p class="eyebrow">TWÓJ PROFIL</p><h1>Aleks</h1><span>Warszawa · ${state.meetingLanguage === 'en' ? 'English' : 'Polski'}</span></div></div>
+    ${state.pair.entry()}
     <button class="account-summary" data-route="membership"><div><small>PREMIUM</small><b>${paymentLabels[state.paymentState]}</b></div><span>59 PLN / miesiąc</span></button>
     <div class="account-section"><div class="section-heading"><div><p class="eyebrow">TWOJE USTAWIENIA</p><h2>Dobór i dostępność</h2></div><button data-route="profile">Edytuj</button></div><div class="profile-facts"><span><b>Miasto</b>Warszawa</span><span><b>Język</b>${state.meetingLanguage === 'en' ? 'English' : 'Polski'}</span><span><b>Terminy</b>Pon–czw + weekend</span></div></div>
     <div class="account-section"><div class="section-heading"><div><p class="eyebrow">HISTORIA</p><h2>Poprzednie spotkania</h2></div><span>${(state.accountEmpty ? 0 : 2) + state.oneOff.historyCount()}</span></div><div class="history-stars">${history}${state.oneOff.history()}</div></div>
@@ -908,9 +913,10 @@ function chat() {
   return `<section class="screen chat-screen">${topbar('', true)}<div class="chat-person">${avatar(person)}<div><h1>${person.name}</h1><span>Wzajemny kontakt w Experience</span></div><button data-block-person="${person.id}">Zablokuj</button></div><div class="chat-boundary"><span>◉</span><p>Numer telefonu i profile społecznościowe pozostają prywatne, dopóki sami ich nie udostępnicie.</p></div><div class="chat-messages"><p><span>Cześć! Dzięki za wczoraj 🙂</span></p><p class="mine"><span>Też dzięki. Może kawa w przyszłym tygodniu?</span></p></div><div class="chat-compose"><input aria-label="Wiadomość" placeholder="Napisz wiadomość"><button data-action="send-message" aria-label="Wyślij">↑</button></div></section>`;
 }
 
-const screens = { welcome, profile, membership, pulse, forming: circle, home, lunar, circle, plan, details, oneoff, meeting, after, account, history: historyScreen, safety, report, chat };
+const screens = { pair: () => state.pair.screen(), welcome, profile, membership, pulse, forming: circle, home, lunar, circle, plan, details, oneoff, meeting, after, account, history: historyScreen, safety, report, chat };
 
 function applyDemoScenario(scenario) {
+  state.pair = createPairDemo();
   state.demoScenario = scenario;
   state.demoOpen = false;
   state.arrived = false;
@@ -955,6 +961,7 @@ function render() {
   guide.innerHTML = guideMarkup;
   app.innerHTML = screens[state.route]() + demoControls() + languageControl();
   app.querySelector('.screen').classList.add('night-sky');
+  if (state.route === 'pair') state.pair.bind();
   translateDom(app);
   translateDom(guide);
   document.querySelectorAll('.flow-nav button').forEach(button => button.classList.toggle('active', button.dataset.route === state.route));
@@ -992,6 +999,8 @@ function notify(message) {
 
 document.addEventListener('change', event => state.oneOff.handleChange(event));
 document.addEventListener('click', event => {
+  const pairAction = event.target.closest('[data-pair]');
+  if (pairAction) return state.pair.handle(pairAction.dataset.pair);
   const member = event.target.closest('[data-member]');
   if (member) return showMember(member.dataset.member);
   const activity = event.target.closest('[data-activity]');
@@ -1008,6 +1017,7 @@ document.addEventListener('click', event => {
       state.demoScenario = route === 'forming' ? 'new' : 'ready';
       state.demoOpen = false;
     }
+    if (route === 'pair') state.pair.enter(state.route);
     if (route === 'details' || route === 'oneoff') state.detailBack = state.route === 'home' ? 'home' : 'plan';
     state.oneOff.exitHistory();
     go(route);

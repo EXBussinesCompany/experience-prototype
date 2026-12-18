@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 280" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#142642"/><stop offset=".36" stop-color="#315789"/>
+      <stop offset=".72" stop-color="#8f9bd4"/><stop offset=".92" stop-color="#efac99"/><stop offset="1" stop-color="#ffdaac"/>
+    </linearGradient>
+    <radialGradient id="haze"><stop stop-color="#ffdeb4" stop-opacity=".85"/><stop offset="1" stop-color="#ffbea5" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cloud" x2="0" y2="1"><stop stop-color="#ffd3b9" stop-opacity=".78"/><stop offset="1" stop-color="#fbddfb" stop-opacity=".04"/></linearGradient>
+    <pattern id="stars" width="133" height="111" patternUnits="userSpaceOnUse">
+      <path d="M22 22h1m17 11h.2M12 61h.1m32 27h.5m60-25h.1m8-47h.8M94 41h.2M73 87h.4M63 54h.3" stroke="#fff5ec" stroke-linecap="round" opacity=".68"/>
+    </pattern>
+  </defs>
+  <path fill="url(#dusk)" d="M0 0h430v280H0z"/>
+  <path fill="url(#stars)" d="M0 0h430v193H0z"/>
+  <ellipse cx="153" cy="247" rx="214" ry="115" fill="url(#haze)"/>
+  <circle cx="124" cy="229" r="20" fill="#fff1cd"/>
+  <g fill="url(#cloud)">
+    <path d="M0 129q24-9 40 14 31-4 37 10l65 7-142 7zM430 98q-28 1-37 21-26-5-42 12l-60 6 139 10z"/>
+    <path d="M0 173q23-13 36 2 15-3 29 9l88 4-153 12zM430 162q-20-10-29-2-26-6-44 17l-74 7 147 6z"/>
+  </g>
+  <g stroke="#ffedd1" opacity=".64" fill="none" stroke-linecap="round">
+    <path d="M34 128l77-17m-36 17 45-10m155 39 105-27m-58 24 31-8M-5 215Q113 222 182 175" />
+    <path d="M7 199q104 6 161-29" stroke-dasharray="2 7"/>
+  </g>
+  <path d="M0 211l38-8 39 18 42 13 61-16 20 2 64-35 42 17 51-9 73 39v50H0z" fill="#766f9f"/>
+  <path d="M0 195l46 14 32 19 70 15 73-10 42-15 33 4 36-19 38-3 60-29v110H0z" fill="#445689"/>
+  <path d="M0 225l57 11 124 17 106-11 60-22 83-16v76H0z" fill="#253c64"/>
+  <path d="M0 242l102 14 109 10 54-5 88-21 77-11v51H0z" fill="#172945"/>
+  <path d="M0 256l81 5 118 12 124-9 107-17v33H0z" fill="#10192a"/>
+  <g fill="#ffefcc">
+    <path d="M80 76l1.5 6L87 84l-5.5 1L80 92l-1.6-7-5-1 5-2zm235-28 1 4 4 1-4 1-1 5-1-5-4-1 4-1zM164 151l1 5 5 1-5 1-1 4-1-4-4-1 4-1z"/>
+    <circle cx="332" cy="225" r="1"/><circle cx="338" cy="224" r="1"/><circle cx="322" cy="228" r="1.5"/>
+  </g>
+</svg>

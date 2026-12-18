@@ -1,0 +1,160 @@
+/* Paper birds at twilight. Artwork is local to the shared prototype. */
+.pair-entry {
+  display:flex; align-items:center; gap:14px; width:100%; min-height:74px;
+  padding:12px 16px; margin:0 0 14px; border:1px solid #536a93; border-radius:17px;
+  background:url(art/stars.svg) left -40px,linear-gradient(112deg,#354c78,#202e49 65%);
+  text-align:left; color:var(--ink); cursor:pointer;
+}
+.pair-entry b, .pair-entry small { display:block }
+.pair-entry b { font-size:16px; font-weight:580; letter-spacing:-.02em }
+.pair-entry small { margin-top:3px; color:#d5e4ff; font-size:13px }
+.pair-entry .mi { margin-left:auto; color:var(--mint) }
+.pair-entry .paper-bird { width:48px; transition:transform .32s ease }
+.pair-entry:hover .paper-bird { transform:translate(3px,-3px) rotate(4deg) }
+.app .pair-screen {
+  --sky:clamp(236px,37cqh,365px);
+  --paper:#dcecff; --accent:#264a7b;
+  position:relative; isolation:isolate; display:flex; flex-direction:column;
+  background:#10192a; padding-inline:16px;
+}
+.app .pair-screen.compact { --sky:clamp(164px,25cqh,244px) }
+.pair-screen > * { flex-shrink:0 }
+.pair-head {
+  display:flex; justify-content:space-between; align-items:center;
+  height:44px; margin-bottom:calc(var(--sky) - 116px); z-index:1;
+}
+.pair-head span { font-size:18px; font-weight:600; letter-spacing:-.055em }
+.pair-head button {
+  width:44px; height:44px; display:grid; place-items:center; border-radius:50%;
+  border:1px solid #cfe0ff70; background:#14244260; font-size:22px; cursor:pointer;
+}
+.bird-sky {
+  position:absolute; inset:0 0 auto; pointer-events:none; height:calc(var(--sky) + env(safe-area-inset-top,0px));
+  background:url(art/paper-sky.svg) center bottom / 100% 100% no-repeat;
+  overflow:hidden; z-index:-1;
+}
+.paper-bird { display:block; height:auto; filter:drop-shadow(0 6px 6px #19334a40) }
+.bird-sky > .paper-bird {
+  position:absolute; left:31%; bottom:22%; width:38%; max-height:44%;
+  animation:glide 6s ease-in-out infinite;
+}
+.compact .bird-sky > .paper-bird { bottom:16%; left:38%; width:24%; max-height:34% }
+.flock .paper-bird { position:absolute; width:7%; opacity:.92 }
+.flock .paper-bird:nth-child(1) { left:70%; top:49%; transform:rotate(12deg) }
+.flock .paper-bird:nth-child(2) { left:80%; top:41%; width:4% }
+.flock .paper-bird:nth-child(3) { left:76%; top:59%; width:5%; transform:rotate(-8deg) }
+.compact .flock { opacity:.64 }
+@keyframes glide { 50% { transform:translate(5px,-6px) rotate(4deg) } }
+.pair-screen .paper {
+  width:100%; max-width:440px; margin:0 auto 10px; padding:24px 21px 20px;
+  background:linear-gradient(142deg,#fff8eb,#ffefdf);
+  color:#182944; border-radius:22px 4px 22px 22px;
+  box-shadow:0 20px 34px #060e1d35; position:relative;
+}
+.pair-screen .paper::before {
+  content:""; position:absolute; right:0; top:0; width:28px; height:28px;
+  background:linear-gradient(45deg,#c8af97 0%,#ffe8cd 49%,#192e50 50%); border-bottom-left-radius:7px;
+}
+.pair-intro .paper, .pair-card .paper {
+  background:linear-gradient(148deg,#edf6ff,#ccdef5);
+}
+.pair-intro .paper::before, .pair-card .paper::before {
+  background:linear-gradient(45deg,#96b0d1,#c6dbf3 49%,#192e50 50%);
+}
+.pair-label { font-size:12px; color:#435c7d; font-weight:650; letter-spacing:.075em; text-transform:uppercase; margin-bottom:11px }
+.pair-screen h1, .open-letter strong {
+  display:block; margin:0; letter-spacing:-.038em; font-weight:620;
+  font-size:clamp(25px,7.6cqw,31px); line-height:1.12; text-wrap:balance;
+}
+.paper p, .paper small, .paper-check { font-size:15px; line-height:1.48; color:#304660; margin:13px 0 18px }
+.paper small { display:block; text-align:center; font-size:13px; margin:12px 0 0 }
+.paper .primary {
+  display:grid; place-items:center; font:600 15px/1.35 "Avenir Next",sans-serif;
+  color:#fff; background:#1b3866; padding:13px 9px; border-radius:14px; min-height:48px;
+}
+.paper .primary:disabled { background:#435672; color:#fff; opacity:.72 }
+.paper .text-action { color:var(--accent); display:block; width:100%; margin-top:5px }
+.paper :focus-visible { outline:3px solid #3a618f; outline-offset:2px }
+.pair-card .paper { padding:18px 16px }
+.paper-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 10px }
+.paper-fields label { display:grid; align-content:end; gap:5px; font-size:13px; font-weight:550; min-width:0 }
+.paper-fields input:not([type=checkbox]), .paper-fields select {
+  display:block; width:100%; min-width:0; min-height:44px; background:#f7fbffb3; color:#182944;
+  padding:6px; border:1px solid #96afce; border-radius:10px; font:400 15px/1.2 "Avenir Next",sans-serif;
+}
+.paper-fields input:disabled { opacity:.55 }
+.paper .paper-check { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; font-size:14px }
+.paper-fields .paper-check { margin:0; align-self:end; line-height:1.25; font-size:13px }
+.paper-check input { flex:none; margin:0; width:20px; height:20px; accent-color:var(--accent) }
+.paper .birth-note, .chart-details p { font-size:13px; margin:12px 0 }
+.chart-details { margin:12px 0 18px; border-block:1px solid #cfc0b6 }
+.chart-details summary { padding:13px 0; min-height:44px; color:#244673; cursor:pointer; font-size:14px; font-weight:600 }
+.chart-details div { display:flex; justify-content:space-between; font-size:14px; margin-bottom:7px }
+.sample-profile { display:grid; gap:4px; padding:12px 0; border-block:1px solid #cfc0b6; font-size:14px }
+.pair-map { display:flex; align-items:center; gap:8px; min-height:48px; color:#244673; font-weight:600; font-size:14px }
+.pair-place small { margin:0 0 14px; text-align:left }
+.pair-letter .paper { text-align:center; padding-top:20px }
+.open-letter { display:block; width:100%; cursor:pointer; padding:0; background:none; border:none; color:inherit }
+.open-letter strong { margin:20px auto 24px; font-size:clamp(24px,6.6cqw,29px) }
+.envelope {
+  position:relative; display:grid; place-items:center; width:134px; height:86px; margin:22px auto 0;
+  background:linear-gradient(145deg,#a4bcde 49.5%,transparent 50%),linear-gradient(215deg,#93b2dc 49.5%,#c2d9f9 50%);
+  border-radius:7px; box-shadow:0 8px 18px #412c6326;
+}
+.envelope::before { content:""; position:absolute; inset:0; background:#dbeaff; clip-path:polygon(0 0,100% 0,50% 62%); transform-origin:top; transition:transform .35s }
+.envelope i { width:32px; height:32px; background:#355589; color:#fff4d4; border-radius:50%; font:21px/32px serif; z-index:1 }
+.open-letter:hover .envelope::before { transform:perspective(240px) rotateX(38deg) }
+.pair-match .paper { animation:unseal .35s ease-out }
+@keyframes unseal { from { opacity:.1; transform:translateY(25px) rotate(2deg) } }
+@media(prefers-reduced-motion:no-preference) {
+  .sending .bird-sky { height:100%; background-size:auto 100% }
+  .sending .bird-sky > .paper-bird { top:44%; bottom:auto; animation:bird-trip 2s ease-in-out both }
+  .sending .paper { animation:letter-arrives .46s 1.65s both }
+  .sending::after {
+    content:""; position:absolute; left:9%; top:30%; width:82%; height:45%; background:linear-gradient(120deg,#f1f8ff,#bbcfea);
+    animation:fold-card .7s ease-in both; pointer-events:none;
+  }
+}
+@keyframes fold-card {
+  0% { clip-path:polygon(0 0,50% 0,100% 0,100% 100%,50% 100%,0 100%) }
+  60% { clip-path:polygon(0 0,50% 35%,100% 0,80% 75%,50% 100%,20% 75%); transform:scale(.62) rotate(-8deg) }
+  100% { clip-path:polygon(0 0,50% 46%,100% 0,65% 58%,50% 100%,40% 58%); opacity:0; transform:scale(.26) rotate(-20deg) }
+}
+@keyframes bird-trip {
+  0%,20% { opacity:0; transform:translate(-12%,35%) scale(.6) }
+  35% { opacity:1; transform:translate(-10%,15%) scale(1.55) }
+  61% { opacity:1; transform:translate(170%,-23cqh) scale(.4) rotate(-22deg) }
+  65% { opacity:0; transform:translate(230%,-26cqh) scale(.3) }
+  66% { opacity:0; transform:translate(-225%,-24cqh) scale(.5) }
+  90% { opacity:1; transform:translate(0,-6cqh) scale(1.4) }
+  100% { opacity:0; transform:translate(0,0) scale(.85) }
+}
+@keyframes letter-arrives { from { visibility:hidden; transform:translateY(40px) scale(.57); opacity:0 } to { visibility:visible; transform:none; opacity:1 } }
+@container (max-width:355px) {
+  .pair-screen .paper { padding:17px 14px }
+  .paper-fields input:not([type=checkbox]), .paper-fields select { font-size:13px; padding-inline:3px }
+  .paper-fields label { font-size:12px }
+  .pair-entry b { font-size:14px }
+  .pair-entry { gap:8px; padding-inline:11px }
+}
+@container (max-height:740px) {
+  .app .pair-screen.compact { --sky:165px }
+  .pair-card .paper small { font-size:12px; margin-top:6px }
+  .pair-card .paper .birth-note { font-size:12px }
+  .paper p { margin:8px 0 11px; font-size:14px }
+  .paper-fields { gap:8px }
+}
+
+.pair-screen.pair-intro { --sky:clamp(290px,46cqh,460px) }
+.pair-intro .bird-sky > .paper-bird { width:44%; left:28%; bottom:24% }
+.pair-screen.pair-intro h1 { font-size:clamp(27px,8.6cqw,36px) }
+.pair-intro .paper p { font-size:16px; line-height:1.5 }
+.pair-screen .paper { clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%) }
+.pair-screen .bird-sky { background-size:cover }
+.pair-screen.compact .bird-sky { background-size:100% 100% }
+.pair-screen.sending .bird-sky { background-size:auto 100% }
+@media (prefers-reduced-motion:reduce) {
+  .pair-screen .paper-bird, .pair-match .paper { animation:none }
+  .pair-screen.sending .bird-sky { background-size:100% 100% }
+  .pair-entry .paper-bird, .envelope::before { transition:none }
+}
